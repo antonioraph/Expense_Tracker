@@ -1,0 +1,2837 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ohvertime Properties LLC — Expense, Mileage & Tax Ledger</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            slate: {
+              850: '#172033',
+              925: '#0c1322',
+              950: '#080d18',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #080d18;
+      color: #f1f5f9;
+      overscroll-behavior-y: contain;
+    }
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.8);
+      cursor: pointer;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+    /* Subtle horizontal scrollbars for preset chips */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 pb-24 selection:bg-amber-500 selection:text-slate-950">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- Top Sticky Header -->
+  <header class="sticky top-0 z-30 bg-slate-925/95 backdrop-blur-md border-b border-slate-800/80 shadow-lg">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0">
+        <!-- Brand Mark -->
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-md shadow-amber-500/20 shrink-0">
+          <svg class="w-6 h-6 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6h-5v6H4a1 1 0 01-1-1v-9.5z" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white truncate">Ohvertime Properties LLC</h1>
+          <p class="text-[11px] sm:text-xs font-medium text-amber-400/90 tracking-wide uppercase truncate">Expense, Mileage &amp; Tax Ledger</p>
+        </div>
+      </div>
+
+      <!-- Header Action Buttons -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <!-- 1099-NEC Tracker Button -->
+        <button id="btn-open-1099" type="button" title="Subcontractor 1099-NEC Tracker"
+          class="relative p-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 active:scale-95 text-slate-200 border border-slate-700/80 transition flex items-center gap-1.5 text-xs font-semibold">
+          <svg class="w-4 h-4 text-rose-400" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span class="hidden sm:inline">1099s</span>
+          <span id="header-1099-dot" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-slate-950"></span>
+        </button>
+
+        <!-- Settings / Lists / Backup Button -->
+        <button id="btn-open-settings" type="button" title="Manage Sites, Vendors, Presets & Backup"
+          class="p-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 active:scale-95 text-slate-200 border border-slate-700/80 transition flex items-center gap-1.5 text-xs font-semibold">
+          <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span class="hidden md:inline">Manage</span>
+        </button>
+
+        <!-- Receipt ZIP / Packet Export Button -->
+        <button id="btn-export-zip" type="button" title="Export Receipt Photos ZIP & Packet"
+          class="p-2.5 sm:px-3 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-emerald-300 border border-emerald-500/40 font-bold text-xs transition flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <span class="hidden sm:inline">Receipts</span>
+          <span id="receipt-count-badge" class="px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 text-[10px]">0</span>
+        </button>
+
+        <!-- CSV Export Button -->
+        <button id="btn-export-csv" type="button"
+          class="px-3 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-extrabold text-xs sm:text-sm shadow-md shadow-amber-500/20 transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          <span>CSV</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-4xl mx-auto px-4 pt-4 space-y-5">
+
+    <!-- Dynamic $600 Subcontractor 1099-NEC Alert Banner -->
+    <div id="alert-1099-banner" class="hidden cursor-pointer bg-gradient-to-r from-rose-950/90 via-amber-950/80 to-slate-900 border border-rose-500/50 rounded-2xl p-3.5 shadow-lg transition hover:border-rose-400">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-400 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <p id="alert-1099-title" class="text-xs sm:text-sm font-extrabold text-rose-200 truncate">1099-NEC Threshold Alert</p>
+            <p id="alert-1099-sub" class="text-[11px] text-amber-200/90 truncate">Tap to view subcontractor YTD totals &amp; IRS $600 status</p>
+          </div>
+        </div>
+        <span class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-200 text-xs font-bold shrink-0">Review &rarr;</span>
+      </div>
+    </div>
+
+    <!-- Dashboard & KPI Summary Card -->
+    <section aria-label="Tax & Financial Summary" class="bg-slate-900/95 border border-slate-800 rounded-2xl p-4 shadow-xl space-y-3.5">
+      <!-- Scope Filters: Year + Property/Job Site -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">Tax &amp; Job Scope</h2>
+        </div>
+
+        <div class="grid grid-cols-12 gap-2 w-full sm:w-auto">
+          <select id="filter-year" aria-label="Filter by Tax Year"
+            class="col-span-4 sm:w-28 bg-slate-850 border border-slate-700 text-amber-300 text-xs sm:text-sm font-bold rounded-xl px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <option value="2026">2026</option>
+            <option value="ALL">All Years</option>
+          </select>
+
+          <select id="filter-property" aria-label="Filter by Property or Job Site"
+            class="col-span-8 sm:w-64 bg-slate-850 border border-slate-700 text-slate-100 text-xs sm:text-sm font-medium rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <option value="ALL">All Properties &amp; Jobs</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Division Quick Filter Tabs -->
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="division-filter-tabs">
+        <button type="button" data-divtab="ALL"
+          class="div-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold transition shrink-0 bg-amber-500 text-slate-950">
+          All Activity
+        </button>
+        <button type="button" data-divtab="Rental (Schedule E)"
+          class="div-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold transition shrink-0 bg-slate-850 text-slate-300 border border-slate-800 hover:border-slate-700">
+          🏠 Rental (Sched E)
+        </button>
+        <button type="button" data-divtab="Construction (Schedule C)"
+          class="div-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold transition shrink-0 bg-slate-850 text-slate-300 border border-slate-800 hover:border-slate-700">
+          🔨 Construction (Sched C)
+        </button>
+        <button type="button" data-divtab="MILEAGE_ONLY"
+          class="div-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold transition shrink-0 bg-slate-850 text-slate-300 border border-slate-800 hover:border-slate-700">
+          🚗 Mileage Only
+        </button>
+      </div>
+
+      <!-- 5-Card Tax & Job KPI Grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+        <div class="bg-slate-850/95 border border-slate-800 rounded-xl p-3">
+          <p class="text-[11px] font-medium text-slate-400">Total Expenses</p>
+          <p id="kpi-total-expenses" class="text-base sm:text-lg font-extrabold text-white mt-0.5 tracking-tight">$0.00</p>
+        </div>
+
+        <div class="bg-slate-850/95 border border-sky-900/50 rounded-xl p-3">
+          <p class="text-[11px] font-medium text-sky-300">Sched E Repairs</p>
+          <p id="kpi-sched-e-repairs" class="text-base sm:text-lg font-extrabold text-sky-400 mt-0.5 tracking-tight">$0.00</p>
+          <span class="text-[9px] text-slate-500 block">Immediate deduction</span>
+        </div>
+
+        <div class="bg-slate-850/95 border border-indigo-900/50 rounded-xl p-3">
+          <p class="text-[11px] font-medium text-indigo-300">Sched E Cap. Imp.</p>
+          <p id="kpi-sched-e-cap" class="text-base sm:text-lg font-extrabold text-indigo-400 mt-0.5 tracking-tight">$0.00</p>
+          <span class="text-[9px] text-slate-500 block">27.5-yr depreciation</span>
+        </div>
+
+        <div class="bg-slate-850/95 border border-amber-900/50 rounded-xl p-3">
+          <p class="text-[11px] font-medium text-amber-300">Sched C Constr.</p>
+          <p id="kpi-sched-c" class="text-base sm:text-lg font-extrabold text-amber-400 mt-0.5 tracking-tight">$0.00</p>
+          <span class="text-[9px] text-slate-500 block">Contracting / Rehab</span>
+        </div>
+
+        <div class="col-span-2 sm:col-span-1 bg-slate-850/95 border border-emerald-900/50 rounded-xl p-3 flex sm:block items-center justify-between">
+          <div>
+            <p class="text-[11px] font-medium text-emerald-300">Business Mileage</p>
+            <p id="kpi-mileage-deduction" class="text-base sm:text-lg font-extrabold text-emerald-400 mt-0.5 tracking-tight">$0.00</p>
+          </div>
+          <span id="kpi-mileage-miles" class="text-xs sm:text-[10px] font-semibold text-slate-400">0.0 mi</span>
+        </div>
+      </div>
+
+      <!-- Visual Schedule E vs Schedule C Split Bar -->
+      <div class="pt-1 border-t border-slate-800/80">
+        <div class="flex items-center justify-between text-[11px] font-semibold mb-1.5">
+          <span class="text-sky-400 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-sm bg-sky-400"></span>
+            Rental Total (Sched E): <strong id="split-rental-amt" class="text-slate-100">$0.00</strong>
+          </span>
+          <span class="text-amber-400 flex items-center gap-1.5">
+            Construction Total (Sched C): <strong id="split-construction-amt" class="text-slate-100">$0.00</strong>
+            <span class="w-2 h-2 rounded-sm bg-amber-400"></span>
+          </span>
+        </div>
+        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden flex">
+          <div id="split-bar-rental" class="bg-sky-500 h-full transition-all duration-300" style="width: 50%"></div>
+          <div id="split-bar-construction" class="bg-amber-500 h-full transition-all duration-300" style="width: 50%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dual-Mode Entry Form Card -->
+    <section aria-label="Log Expense or Mileage" class="bg-slate-900 border border-slate-800 rounded-2xl shadow-xl overflow-hidden">
+      <!-- Mode Switcher Tabs -->
+      <div class="grid grid-cols-2 bg-slate-925 border-b border-slate-800 p-1.5 gap-1.5">
+        <button id="tab-expense" type="button"
+          class="py-2.5 px-3 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 transition bg-amber-500 text-slate-950 shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z" />
+          </svg>
+          <span id="tab-expense-label">Log Expense</span>
+        </button>
+        <button id="tab-mileage" type="button"
+          class="py-2.5 px-3 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 transition text-slate-400 hover:text-white hover:bg-slate-800/60">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+          </svg>
+          <span id="tab-mileage-label">Log Mileage</span>
+        </button>
+      </div>
+
+      <!-- ================================================================ -->
+      <!-- EXPENSE ENTRY FORM                                               -->
+      <!-- ================================================================ -->
+      <form id="form-expense" class="p-4 space-y-4">
+        <input type="hidden" id="exp-edit-id" value="" />
+
+        <!-- Edit Mode Banner -->
+        <div id="exp-edit-banner" class="hidden bg-amber-500/15 border border-amber-500/40 rounded-xl px-3.5 py-2 flex items-center justify-between">
+          <span class="text-xs font-bold text-amber-300">Editing Existing Expense Entry</span>
+          <button type="button" id="btn-cancel-exp-edit" class="text-xs font-extrabold text-rose-400 hover:underline">Cancel Edit</button>
+        </div>
+
+        <!-- Row 1: Date & Amount -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="exp-date" class="block text-xs font-semibold text-slate-300 mb-1">Date</label>
+            <input type="date" id="exp-date" required
+              class="w-full bg-slate-850 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+          <div>
+            <label for="exp-amount" class="block text-xs font-semibold text-slate-300 mb-1">Amount ($ USD)</label>
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold">$</span>
+              <input type="number" id="exp-amount" step="0.01" min="0.01" placeholder="0.00" required inputmode="decimal"
+                class="w-full bg-slate-850 border border-slate-700 rounded-xl pl-8 pr-3 py-2.5 text-base font-extrabold text-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 2: Division Toggle -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Business Division</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" data-division="Rental (Schedule E)"
+              class="div-btn-exp py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-sky-500/20 border-sky-500 text-sky-300">
+              <span>🏠</span> Rental (Schedule E)
+            </button>
+            <button type="button" data-division="Construction (Schedule C)"
+              class="div-btn-exp py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-slate-850 border-slate-700 text-slate-400 hover:text-slate-200">
+              <span>🔨</span> Construction (Sched C)
+            </button>
+          </div>
+          <input type="hidden" id="exp-division" value="Rental (Schedule E)" />
+        </div>
+
+        <!-- Row 2B: IRS Tax Treatment Toggle (Visible when Schedule E is selected) -->
+        <div id="tax-treatment-wrapper" class="bg-slate-850/90 border border-sky-900/50 rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold text-sky-300">IRS Schedule E Tax Treatment</label>
+            <span class="text-[10px] text-slate-400">Separates deductible repairs vs. 27.5-yr assets</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" data-treatment="Repair / Maintenance"
+              class="treat-btn py-2 px-2.5 rounded-xl border text-left transition bg-sky-500/20 border-sky-500 text-sky-200">
+              <span class="block text-xs font-extrabold">Repair / Maintenance</span>
+              <span class="block text-[10px] opacity-80">Immediate 100% deduction</span>
+            </button>
+            <button type="button" data-treatment="Capital Improvement"
+              class="treat-btn py-2 px-2.5 rounded-xl border text-left transition bg-slate-900 border-slate-700 text-slate-400 hover:text-slate-200">
+              <span class="block text-xs font-extrabold">Capital Improvement</span>
+              <span class="block text-[10px] opacity-80">27.5-yr IRS depreciation</span>
+            </button>
+          </div>
+          <input type="hidden" id="exp-tax-treatment" value="Repair / Maintenance" />
+        </div>
+
+        <!-- Row 3: Property / Job Site & Category -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label for="exp-property" class="block text-xs font-semibold text-slate-300">Property / Job Site</label>
+              <button type="button" onclick="openSettingsModal('sites')" class="text-[11px] font-semibold text-amber-400 hover:underline">+ Add Site</button>
+            </div>
+            <select id="exp-property" required
+              class="w-full bg-slate-850 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+            </select>
+          </div>
+
+          <div>
+            <label for="exp-category" class="block text-xs font-semibold text-slate-300 mb-1">Expense Category</label>
+            <select id="exp-category" required
+              class="w-full bg-slate-850 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <option value="Materials & Supplies">Materials &amp; Supplies</option>
+              <option value="Subcontractors / Labor">Subcontractors / Labor</option>
+              <option value="Tools & Equipment">Tools &amp; Equipment</option>
+              <option value="Repairs & Maintenance">Repairs &amp; Maintenance</option>
+              <option value="Permits & Fees">Permits &amp; Fees</option>
+              <option value="Utilities">Utilities</option>
+              <option value="Insurance & Legal">Insurance &amp; Legal</option>
+              <option value="Fuel / Vehicle">Fuel / Vehicle</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Row 4: Auto-Saved Vendor / Payee Dropdown + Quick Input -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label for="exp-vendor" class="block text-xs font-semibold text-slate-300">Vendor / Payee (Auto-Saved)</label>
+            <button type="button" onclick="openSettingsModal('vendors')" class="text-[11px] font-semibold text-amber-400 hover:underline">Manage Vendors</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <!-- Saved Frequent Vendors Dropdown -->
+            <select id="exp-vendor-select" aria-label="Select Saved Vendor"
+              class="sm:col-span-5 bg-slate-850 border border-slate-700 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-medium text-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <option value="">-- Saved Vendors --</option>
+            </select>
+
+            <!-- Text Input with Datalist -->
+            <div class="sm:col-span-7 relative">
+              <input type="text" id="exp-vendor" list="vendor-datalist" placeholder="Type new or pick saved vendor..." required
+                class="w-full bg-slate-850 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              <datalist id="vendor-datalist"></datalist>
+            </div>
+          </div>
+
+          <!-- 1099-NEC Tracking Checkbox + Live Subcontractor YTD Status -->
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-850/70 border border-slate-800 rounded-xl px-3 py-2">
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+              <input type="checkbox" id="exp-is-1099"
+                class="w-4 h-4 rounded border-slate-600 bg-slate-900 text-amber-500 focus:ring-amber-500" />
+              <span class="text-xs font-semibold text-slate-300">Track Payee for IRS 1099-NEC ($600/yr)</span>
+            </label>
+            <span id="vendor-1099-live-status" class="text-[11px] font-bold text-slate-400"></span>
+          </div>
+        </div>
+
+        <!-- Row 5: Payment Method & Notes -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="exp-payment" class="block text-xs font-semibold text-slate-300 mb-1">Payment Method</label>
+            <select id="exp-payment"
+              class="w-full bg-slate-850 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <option value="LLC Debit/Card">LLC Debit / Card</option>
+              <option value="Check">Check</option>
+              <option value="Cash">Cash</option>
+              <option value="Zelle / ACH">Zelle / ACH</option>
+              <option value="Personal Card (Reimbursable)">Personal Card (Reimbursable)</option>
+            </select>
+          </div>
+          <div>
+            <label for="exp-notes" class="block text-xs font-semibold text-slate-300 mb-1">Notes / Job Detail</label>
+            <input type="text" id="exp-notes" placeholder="e.g., PEX fittings, water heater, Inv #402"
+              class="w-full bg-slate-850 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+        </div>
+
+        <!-- Row 6: Receipt Photo Capture & Auto-Compression -->
+        <div class="bg-slate-850/90 border border-slate-800 rounded-xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                Receipt Photo (Auto-Compressed)
+              </span>
+              <p class="text-[10px] text-slate-400">Snap receipt before thermal ink fades (~80–120 KB JPEG)</p>
+            </div>
+
+            <label class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 active:scale-95 border border-emerald-500/50 text-emerald-300 font-bold text-xs cursor-pointer transition flex items-center gap-1.5 shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+              <span id="receipt-btn-text">Snap / Attach</span>
+              <input type="file" id="exp-receipt-input" accept="image/*" capture="environment" class="hidden" />
+            </label>
+          </div>
+
+          <!-- Thumbnail Preview Box -->
+          <div id="receipt-preview-box" class="hidden flex items-center justify-between gap-3 bg-slate-900 border border-slate-700 rounded-xl p-2.5">
+            <div class="flex items-center gap-3 min-w-0">
+              <img id="receipt-preview-img" src="" alt="Receipt thumbnail preview"
+                class="w-14 h-14 object-cover rounded-lg border border-slate-700 cursor-pointer shrink-0" />
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-emerald-300 truncate">Receipt Attached &amp; Compressed</p>
+                <p id="receipt-preview-meta" class="text-[11px] text-slate-400">JPEG • 95 KB</p>
+              </div>
+            </div>
+            <button type="button" id="btn-remove-receipt"
+              class="px-2.5 py-1.5 rounded-lg bg-rose-950/80 hover:bg-rose-900 text-rose-300 text-xs font-bold border border-rose-800/60 shrink-0">
+              Remove
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" id="btn-submit-expense"
+          class="w-full py-3.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-[0.99] text-slate-950 font-extrabold text-sm sm:text-base shadow-lg shadow-amber-500/20 transition flex items-center justify-center gap-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+          <span id="btn-submit-expense-text">Save Expense Entry</span>
+        </button>
+      </form>
+
+      <!-- ================================================================ -->
+      <!-- MILEAGE ENTRY FORM                                               -->
+      <!-- ================================================================ -->
+      <form id="form-mileage" class="p-4 space-y-4 hidden">
+        <input type="hidden" id="mil-edit-id" value="" />
+
+        <!-- Edit Mode Banner -->
+        <div id="mil-edit-banner" class="hidden bg-sky-500/15 border border-sky-500/40 rounded-xl px-3.5 py-2 flex items-center justify-between">
+          <span class="text-xs font-bold text-sky-300">Editing Existing Mileage Trip</span>
+          <button type="button" id="btn-cancel-mil-edit" class="text-xs font-extrabold text-rose-400 hover:underline">Cancel Edit</button>
+        </div>
+
+        <!-- 1-Tap Saved Trip Presets Bar -->
+        <div class="bg-slate-850/90 border border-slate-800 rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-sky-300 flex items-center gap-1.5">
+              <span>⚡</span> 1-Tap Saved Trip Presets
+            </span>
+            <button type="button" onclick="openSettingsModal('trips')" class="text-[11px] font-semibold text-slate-400 hover:text-amber-400">Manage Presets</button>
+          </div>
+          <div id="trip-presets-bar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Row 1: Date & Property/Job -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="mil-date" class="block text-xs font-semibold text-slate-300 mb-1">Date</label>
+            <input type="date" id="mil-date" required
+              class="w-full bg-slate-850 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label for="mil-property" class="block text-xs font-semibold text-slate-300">Property / Job Site</label>
+              <button type="button" onclick="openSettingsModal('sites')" class="text-[11px] font-semibold text-amber-400 hover:underline">+ Add Site</button>
+            </div>
+            <select id="mil-property" required
+              class="w-full bg-slate-850 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+            </select>
+          </div>
+        </div>
+
+        <!-- Row 2: Division Toggle -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Business Division</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" data-division="Rental (Schedule E)"
+              class="div-btn-mil py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-sky-500/20 border-sky-500 text-sky-300">
+              <span>🏠</span> Rental (Schedule E)
+            </button>
+            <button type="button" data-division="Construction (Schedule C)"
+              class="div-btn-mil py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-slate-850 border-slate-700 text-slate-400 hover:text-slate-200">
+              <span>🔨</span> Construction (Sched C)
+            </button>
+          </div>
+          <input type="hidden" id="mil-division" value="Rental (Schedule E)" />
+        </div>
+
+        <!-- Row 3: Origin & Destination -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="mil-origin" class="block text-xs font-semibold text-slate-300 mb-1">Origin (Start)</label>
+            <input type="text" id="mil-origin" placeholder="e.g., Shadyside, OH" required
+              class="w-full bg-slate-850 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+          <div>
+            <label for="mil-destination" class="block text-xs font-semibold text-slate-300 mb-1">Destination &amp; Purpose</label>
+            <input type="text" id="mil-destination" placeholder="e.g., 102 Church St, Bethesda (Inspection)" required
+              class="w-full bg-slate-850 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+        </div>
+
+        <!-- Optional Odometer Calculator -->
+        <div class="bg-slate-850/80 border border-slate-800 rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-300">Optional Odometer Helper</span>
+            <span class="text-[11px] text-slate-400">Auto-fills total miles below</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="mil-odo-start" class="block text-[11px] text-slate-400 mb-0.5">Start Odometer</label>
+              <input type="number" id="mil-odo-start" step="0.1" placeholder="e.g., 84210.0" inputmode="decimal"
+                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:ring-1 focus:ring-sky-500" />
+            </div>
+            <div>
+              <label for="mil-odo-end" class="block text-[11px] text-slate-400 mb-0.5">End Odometer</label>
+              <input type="number" id="mil-odo-end" step="0.1" placeholder="e.g., 84234.4" inputmode="decimal"
+                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:ring-1 focus:ring-sky-500" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 4: Miles, Round-Trip Toggle, & IRS Rate -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+          <div class="sm:col-span-5">
+            <label for="mil-miles" class="block text-xs font-semibold text-slate-300 mb-1">Miles Entered</label>
+            <div class="relative">
+              <input type="number" id="mil-miles" step="0.1" min="0.1" placeholder="0.0" required inputmode="decimal"
+                class="w-full bg-slate-850 border border-slate-700 rounded-xl pl-3.5 pr-12 py-2.5 text-base font-extrabold text-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">MI</span>
+            </div>
+          </div>
+
+          <div class="sm:col-span-3">
+            <label class="flex items-center justify-center gap-2 w-full py-2.5 px-3 rounded-xl bg-slate-850 border border-slate-700 cursor-pointer select-none hover:border-sky-500/60 transition">
+              <input type="checkbox" id="mil-roundtrip"
+                class="w-4 h-4 rounded border-slate-600 bg-slate-900 text-sky-500 focus:ring-sky-500" />
+              <span class="text-xs font-bold text-slate-200">2x Round Trip</span>
+            </label>
+          </div>
+
+          <div class="sm:col-span-4">
+            <div class="flex items-center justify-between mb-1">
+              <label for="mil-rate" class="block text-xs font-semibold text-slate-300">IRS Rate</label>
+              <button type="button" id="btn-reset-irs-rate" class="text-[11px] font-semibold text-sky-400 hover:underline">2026 Auto</button>
+            </div>
+            <div class="relative">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold">$</span>
+              <input type="number" id="mil-rate" step="0.001" min="0.001" required inputmode="decimal"
+                class="w-full bg-slate-850 border border-slate-700 rounded-xl pl-7 pr-3 py-2.5 text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Live IRS Deduction Banner -->
+        <div class="bg-emerald-950/40 border border-emerald-800/60 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+          <div>
+            <p id="irs-rate-note" class="text-[11px] font-bold text-emerald-300">2026 IRS Rate: $0.760/mi (Jul–Dec 2026)</p>
+            <p id="mil-effective-note" class="text-[10px] text-slate-400">Effective Trip Miles: 0.0 mi</p>
+          </div>
+          <div class="text-right shrink-0">
+            <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">IRS Deduction</span>
+            <span id="mil-live-deduction" class="text-base sm:text-lg font-extrabold text-emerald-400">$0.00</span>
+          </div>
+        </div>
+
+        <!-- Row 5: Notes & Save Current Route as Preset -->
+        <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-end">
+          <div class="flex-1">
+            <label for="mil-notes" class="block text-xs font-semibold text-slate-300 mb-1">Notes (Optional)</label>
+            <input type="text" id="mil-notes" placeholder="e.g., Met plumber, picked up lumber..."
+              class="w-full bg-slate-850 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+          <button type="button" id="btn-save-trip-preset"
+            class="py-2.5 px-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sky-300 font-bold text-xs transition shrink-0">
+            + Save Route Preset
+          </button>
+        </div>
+
+        <button type="submit" id="btn-submit-mileage"
+          class="w-full py-3.5 px-4 rounded-xl bg-sky-500 hover:bg-sky-400 active:scale-[0.99] text-slate-950 font-extrabold text-sm sm:text-base shadow-lg shadow-sky-500/20 transition flex items-center justify-center gap-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+          <span id="btn-submit-mileage-text">Save Mileage Trip</span>
+        </button>
+      </form>
+    </section>
+
+    <!-- Searchable, Filterable Activity Ledger -->
+    <section aria-label="Tax & Expense Ledger" class="space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2">
+          <h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-300">Ledger Entries</h2>
+          <span id="ledger-badge-count" class="px-2 py-0.5 text-xs font-bold rounded-full bg-slate-800 text-amber-400 border border-slate-700">0</span>
+        </div>
+
+        <!-- Search & Filter Controls -->
+        <div class="flex items-center gap-2 w-full sm:w-auto">
+          <div class="relative flex-1 sm:w-56">
+            <svg class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input type="search" id="ledger-search" placeholder="Search vendor, route, notes..."
+              class="w-full bg-slate-900 border border-slate-800 text-slate-200 text-xs rounded-xl pl-9 pr-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+
+          <select id="filter-special" aria-label="Special Tax Filters"
+            class="bg-slate-900 border border-slate-800 text-slate-200 text-xs font-semibold rounded-xl px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <option value="ALL">All Items</option>
+            <option value="HAS_RECEIPT">Has Receipt Photo</option>
+            <option value="NO_RECEIPT_OVER_75">Missing Receipt (&ge;$75)</option>
+            <option value="CAP_IMPROVEMENT">Capital Improvements</option>
+            <option value="ONLY_1099">1099-NEC Tracked</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Ledger Cards List -->
+      <div id="ledger-list" class="space-y-2.5"></div>
+    </section>
+
+  </main>
+
+  <!-- ====================================================================== -->
+  <!-- MODAL 1: FULL-SCREEN RECEIPT LIGHTBOX VIEWER                           -->
+  <!-- ====================================================================== -->
+  <div id="modal-receipt-viewer" class="fixed inset-0 z-50 hidden bg-black/90 backdrop-blur-md flex flex-col justify-between p-4">
+    <div class="max-w-2xl w-full mx-auto flex items-center justify-between gap-2 bg-slate-900/90 border border-slate-800 rounded-2xl px-4 py-3">
+      <div class="min-w-0">
+        <h3 id="viewer-title" class="text-sm sm:text-base font-extrabold text-white truncate">Receipt Image</h3>
+        <p id="viewer-subtitle" class="text-xs text-slate-400 truncate">Metadata</p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="btn-share-single-receipt"
+          class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs flex items-center gap-1.5 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          </svg>
+          <span>Share / Save</span>
+        </button>
+        <button type="button" onclick="closeModal('modal-receipt-viewer')"
+          class="p-2 rounded-xl bg-slate-800 text-slate-300 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="flex-1 flex items-center justify-center overflow-auto my-3">
+      <img id="viewer-img" src="" alt="Full size receipt"
+        class="max-h-[75vh] max-w-full object-contain rounded-xl border border-slate-700 shadow-2xl bg-slate-900" />
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- MODAL 2: SUBCONTRACTOR 1099-NEC TRACKER                                -->
+  <!-- ====================================================================== -->
+  <div id="modal-1099" class="fixed inset-0 z-40 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-slate-900 border border-slate-800 w-full max-w-xl rounded-t-3xl sm:rounded-2xl p-5 shadow-2xl space-y-4 max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+            <span>Subcontractor 1099-NEC Tracker</span>
+            <span id="modal-1099-year-badge" class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-xs">2026</span>
+          </h3>
+          <p class="text-xs text-slate-400">IRS requires Form 1099-NEC when non-employee payments reach $600/yr</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-1099')" class="p-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="list-1099-subcontractors" class="overflow-y-auto space-y-3 pr-1 flex-1">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div class="pt-2 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
+        <span>Tip: Collect Form W-9 before issuing final payout.</span>
+        <button type="button" onclick="closeModal('modal-1099')" class="px-4 py-2 rounded-xl bg-slate-800 text-white font-bold">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- MODAL 3: SETTINGS (SITES, VENDORS, TRIP PRESETS, & JSON BACKUP)        -->
+  <!-- ====================================================================== -->
+  <div id="modal-settings" class="fixed inset-0 z-40 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-slate-900 border border-slate-800 w-full max-w-xl rounded-t-3xl sm:rounded-2xl p-5 shadow-2xl space-y-4 max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h3 class="text-base font-extrabold text-white">Manage LLC Lists &amp; Backups</h3>
+          <p class="text-xs text-slate-400">Ohvertime Properties LLC — Custom sites, vendors, routes &amp; backups</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-settings')" class="p-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Settings Sub-Tabs -->
+      <div class="grid grid-cols-4 gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
+        <button type="button" data-stab="sites" class="stab-btn py-2 rounded-lg text-xs font-bold bg-amber-500 text-slate-950">Sites</button>
+        <button type="button" data-stab="vendors" class="stab-btn py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white">Vendors</button>
+        <button type="button" data-stab="trips" class="stab-btn py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white">Trips</button>
+        <button type="button" data-stab="backup" class="stab-btn py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white">Backup</button>
+      </div>
+
+      <!-- Panel A: Properties & Job Sites -->
+      <div id="spanel-sites" class="settings-panel space-y-3 overflow-y-auto flex-1">
+        <form id="form-add-property" class="flex gap-2">
+          <input type="text" id="new-property-name" placeholder="e.g., 214 Main St Rehab or Smith Deck Job" required
+            class="flex-1 bg-slate-850 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          <button type="submit" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm shrink-0">Add</button>
+        </form>
+        <div id="settings-sites-list" class="space-y-2"></div>
+      </div>
+
+      <!-- Panel B: Auto-Saved Vendors -->
+      <div id="spanel-vendors" class="settings-panel hidden space-y-3 overflow-y-auto flex-1">
+        <form id="form-add-vendor" class="flex gap-2">
+          <input type="text" id="new-vendor-name" placeholder="e.g., Menards, AEP Ohio, John Doe Plumbing" required
+            class="flex-1 bg-slate-850 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          <button type="submit" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm shrink-0">Add</button>
+        </form>
+        <div id="settings-vendors-list" class="space-y-2"></div>
+      </div>
+
+      <!-- Panel C: Saved Trip Presets -->
+      <div id="spanel-trips" class="settings-panel hidden space-y-3 overflow-y-auto flex-1">
+        <p class="text-xs text-slate-400">Tip: You can also fill out any trip on the Mileage tab and tap <strong class="text-sky-300">+ Save Route Preset</strong>.</p>
+        <div id="settings-trips-list" class="space-y-2"></div>
+      </div>
+
+      <!-- Panel D: JSON Backup & Printable Receipt Sheet -->
+      <div id="spanel-backup" class="settings-panel hidden space-y-3 overflow-y-auto flex-1">
+        <div class="bg-slate-850 border border-slate-800 rounded-xl p-3.5 space-y-2">
+          <p class="text-xs font-bold text-white">1. Export Full JSON Backup (Includes Receipt Photos)</p>
+          <p class="text-[11px] text-slate-400">Saves all properties, vendors, trip presets, expenses, mileage, and attached receipt JPEGs.</p>
+          <button type="button" id="btn-export-json"
+            class="w-full py-2.5 px-4 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs sm:text-sm transition">
+            Download / Share JSON Backup
+          </button>
+        </div>
+
+        <div class="bg-slate-850 border border-slate-800 rounded-xl p-3.5 space-y-2">
+          <p class="text-xs font-bold text-white">2. Restore from JSON Backup</p>
+          <label class="block w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 border-dashed text-center text-xs sm:text-sm font-bold text-slate-200 cursor-pointer transition">
+            <span>Select Backup .JSON File...</span>
+            <input type="file" id="input-import-json" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
+
+        <div class="bg-slate-850 border border-emerald-900/50 rounded-xl p-3.5 space-y-2">
+          <p class="text-xs font-bold text-emerald-300">3. Printable Tax Receipt Sheet (HTML / PDF)</p>
+          <p class="text-[11px] text-slate-400">Generates a clean formatted sheet with all filtered receipts ready to print or save as PDF.</p>
+          <button type="button" id="btn-open-printable-packet"
+            class="w-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm transition">
+            Open Printable Receipt Packet
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- MODAL 4: DELETE CONFIRMATION MODAL                                     -->
+  <!-- ====================================================================== -->
+  <div id="modal-confirm-delete" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 w-full max-w-sm rounded-2xl p-5 shadow-2xl space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+        </div>
+        <div>
+          <h3 id="confirm-title" class="text-base font-bold text-white">Delete Item?</h3>
+          <p id="confirm-desc" class="text-xs text-slate-400 mt-0.5">This action cannot be undone.</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal('modal-confirm-delete')"
+          class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">
+          Cancel
+        </button>
+        <button type="button" id="btn-confirm-delete-yes"
+          class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition">
+          Yes, Delete
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- MODAL 5: CSV FALLBACK / CLIPBOARD COPY MODAL                           -->
+  <!-- ====================================================================== -->
+  <div id="modal-csv-copy" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 w-full max-w-lg rounded-2xl p-5 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">CSV Export Ready</h3>
+        <button type="button" onclick="closeModal('modal-csv-copy')" class="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <p class="text-xs text-slate-400">Copy the CSV text below into Excel, Google Sheets, or email to your CPA:</p>
+      <textarea id="csv-fallback-textarea" readonly rows="7"
+        class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-xs font-mono text-slate-200 focus:outline-none"></textarea>
+      <div class="flex items-center justify-end gap-2">
+        <button type="button" id="btn-copy-csv-text"
+          class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition">
+          Copy CSV to Clipboard
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * SAFE STORAGE LAYER (localStorage + In-Memory Fallback for Sandboxes)
+     * ============================================================================
+     */
+    const memoryFallbackStore = {};
+    const safeStorage = {
+      getItem(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (err) {
+          return Object.prototype.hasOwnProperty.call(memoryFallbackStore, key)
+            ? memoryFallbackStore[key]
+            : null;
+        }
+      },
+      setItem(key, value) {
+        try {
+          window.localStorage.setItem(key, value);
+          return true;
+        } catch (err) {
+          memoryFallbackStore[key] = String(value);
+          return false;
+        }
+      }
+    };
+
+    /**
+     * ============================================================================
+     * CONSTANTS & SEEDED DEFAULTS FOR OHVERTIME PROPERTIES LLC
+     * ============================================================================
+     */
+    const STORAGE_KEYS = {
+      PROPERTIES: 'ohvertime_llc_properties_v2',
+      VENDORS: 'ohvertime_llc_vendors_v2',
+      TRIP_PRESETS: 'ohvertime_llc_trip_presets_v2',
+      ENTRIES: 'ohvertime_llc_entries_v2'
+    };
+
+    const DEFAULT_PROPERTIES = [
+      '102 Church St, Bethesda, OH',
+      'General / Overhead (Ohvertime LLC)'
+    ];
+
+    const DEFAULT_VENDORS = [
+      "Lowe's - St. Clairsville",
+      'The Home Depot',
+      '84 Lumber',
+      'Ace Hardware',
+      'AEP Ohio'
+    ];
+
+    const DEFAULT_TRIP_PRESETS = [
+      {
+        id: 'preset_bethesda_rt',
+        label: 'Shadyside → 102 Church St, Bethesda (Round Trip)',
+        origin: 'Shadyside, OH',
+        destination: '102 Church St, Bethesda, OH (Round Trip)',
+        miles: 24.4,
+        roundTrip: false,
+        division: 'Rental (Schedule E)',
+        property: '102 Church St, Bethesda, OH'
+      },
+      {
+        id: 'preset_lowes_rt',
+        label: "Shadyside → Lowe's St. Clairsville (Round Trip)",
+        origin: 'Shadyside, OH',
+        destination: "Lowe's - St. Clairsville (Materials Run - Round Trip)",
+        miles: 18.6,
+        roundTrip: false,
+        division: 'Construction (Schedule C)',
+        property: 'General / Overhead (Ohvertime LLC)'
+      }
+    ];
+
+    let properties = [];
+    let vendors = [];
+    let tripPresets = [];
+    let entries = [];
+    let activeDivisionTab = 'ALL';
+    let currentReceiptDataUrl = '';
+    let currentViewerEntryId = '';
+    let pendingDeleteAction = null;
+
+    /**
+     * ============================================================================
+     * UTILITY HELPERS
+     * ============================================================================
+     */
+    function getTodayLocalISO() {
+      const now = new Date();
+      const offsetMs = now.getTimezoneOffset() * 60000;
+      return new Date(now.getTime() - offsetMs).toISOString().slice(0, 10);
+    }
+
+    function getIRSMileageRateForDate(dateStr) {
+      if (!dateStr) return 0.76;
+      if (dateStr >= '2026-01-01' && dateStr <= '2026-06-30') return 0.725;
+      if (dateStr >= '2026-07-01') return 0.76;
+      return 0.70;
+    }
+
+    function formatCurrency(val) {
+      const num = Number(val) || 0;
+      return num.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+    }
+
+    function escapeHTML(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function sanitizeFilenamePart(str) {
+      return String(str || 'Item')
+        .replace(/[^a-zA-Z0-9_-]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 32) || 'Item';
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const styles = {
+        success: 'bg-emerald-950/95 border-emerald-500/70 text-emerald-200',
+        info: 'bg-slate-900/95 border-amber-500/70 text-amber-200',
+        error: 'bg-rose-950/95 border-rose-500/70 text-rose-200'
+      };
+      toast.className = `pointer-events-auto border rounded-xl px-4 py-3 text-xs sm:text-sm font-semibold shadow-2xl backdrop-blur-md transition-all duration-300 ${styles[type] || styles.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', '-translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    /**
+     * ============================================================================
+     * STATE LOAD & SAVE
+     * ============================================================================
+     */
+    function loadState() {
+      try {
+        const p = JSON.parse(safeStorage.getItem(STORAGE_KEYS.PROPERTIES) || 'null');
+        properties = Array.isArray(p) && p.length ? p : [...DEFAULT_PROPERTIES];
+      } catch (e) {
+        properties = [...DEFAULT_PROPERTIES];
+      }
+
+      try {
+        const v = JSON.parse(safeStorage.getItem(STORAGE_KEYS.VENDORS) || 'null');
+        vendors = Array.isArray(v) && v.length ? v : [...DEFAULT_VENDORS];
+      } catch (e) {
+        vendors = [...DEFAULT_VENDORS];
+      }
+
+      try {
+        const t = JSON.parse(safeStorage.getItem(STORAGE_KEYS.TRIP_PRESETS) || 'null');
+        tripPresets = Array.isArray(t) && t.length ? t : JSON.parse(JSON.stringify(DEFAULT_TRIP_PRESETS));
+      } catch (e) {
+        tripPresets = JSON.parse(JSON.stringify(DEFAULT_TRIP_PRESETS));
+      }
+
+      try {
+        const ent = JSON.parse(safeStorage.getItem(STORAGE_KEYS.ENTRIES) || '[]');
+        entries = Array.isArray(ent) ? ent : [];
+      } catch (e) {
+        entries = [];
+      }
+    }
+
+    function saveProperties() {
+      safeStorage.setItem(STORAGE_KEYS.PROPERTIES, JSON.stringify(properties));
+    }
+
+    function saveVendors() {
+      safeStorage.setItem(STORAGE_KEYS.VENDORS, JSON.stringify(vendors));
+    }
+
+    function saveTripPresets() {
+      safeStorage.setItem(STORAGE_KEYS.TRIP_PRESETS, JSON.stringify(tripPresets));
+    }
+
+    function saveEntries() {
+      const ok = safeStorage.setItem(STORAGE_KEYS.ENTRIES, JSON.stringify(entries));
+      if (!ok) {
+        showToast('Browser storage full—export a JSON/ZIP backup soon!', 'error');
+      }
+      return ok;
+    }
+
+    /**
+     * ============================================================================
+     * RECEIPT PHOTO COMPRESSION (Offscreen Canvas -> ~80-120 KB JPEG)
+     * ============================================================================
+     */
+    function compressReceiptImage(file) {
+      return new Promise((resolve, reject) => {
+        if (!file || !file.type.startsWith('image/')) {
+          reject(new Error('Please select a valid image file.'));
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Failed to read image file.'));
+        reader.onload = (event) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Could not decode image.'));
+          img.onload = () => {
+            const MAX_DIM = 1000;
+            let width = img.width;
+            let height = img.height;
+
+            if (width > MAX_DIM || height > MAX_DIM) {
+              if (width > height) {
+                height = Math.round((height * MAX_DIM) / width);
+                width = MAX_DIM;
+              } else {
+                width = Math.round((width * MAX_DIM) / height);
+                height = MAX_DIM;
+              }
+            }
+
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, width, height);
+            ctx.drawImage(img, 0, 0, width, height);
+
+            let quality = 0.68;
+            let dataUrl = canvas.toDataURL('image/jpeg', quality);
+
+            // Step down quality slightly if still > 140 KB
+            let approxBytes = Math.round((dataUrl.length - 22) * 0.75);
+            if (approxBytes > 140 * 1024) {
+              quality = 0.55;
+              dataUrl = canvas.toDataURL('image/jpeg', quality);
+              approxBytes = Math.round((dataUrl.length - 22) * 0.75);
+            }
+
+            resolve({
+              dataUrl,
+              sizeKB: Math.max(1, Math.round(approxBytes / 1024)),
+              width,
+              height
+            });
+          };
+          img.src = event.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function setReceiptPreview(dataUrl, metaText = '') {
+      currentReceiptDataUrl = dataUrl || '';
+      const box = document.getElementById('receipt-preview-box');
+      const img = document.getElementById('receipt-preview-img');
+      const meta = document.getElementById('receipt-preview-meta');
+      const btnText = document.getElementById('receipt-btn-text');
+
+      if (currentReceiptDataUrl) {
+        img.src = currentReceiptDataUrl;
+        const approxKB = Math.max(1, Math.round(((currentReceiptDataUrl.length - 22) * 0.75) / 1024));
+        meta.textContent = metaText || `JPEG • ~${approxKB} KB`;
+        box.classList.remove('hidden');
+        btnText.textContent = 'Replace Photo';
+      } else {
+        img.src = '';
+        box.classList.add('hidden');
+        btnText.textContent = 'Snap / Attach';
+        document.getElementById('exp-receipt-input').value = '';
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 1099-NEC SUBCONTRACTOR CALCULATIONS & LIVE STATUS
+     * ============================================================================
+     */
+    function getSubcontractorSummaryForYear(yearStr) {
+      const targetYear = yearStr === 'ALL' ? String(new Date().getFullYear()) : yearStr;
+      const map = new Map();
+
+      entries.forEach(item => {
+        if (item.type !== 'EXPENSE') return;
+        const entryYear = (item.date || '').slice(0, 4);
+        if (entryYear !== targetYear) return;
+
+        const isTracked = Boolean(item.is1099) || item.category === 'Subcontractors / Labor';
+        if (!isTracked) return;
+
+        const rawName = (item.vendor || '').trim();
+        if (!rawName) return;
+
+        const key = rawName.toLowerCase();
+        if (!map.has(key)) {
+          map.set(key, {
+            name: rawName,
+            total: 0,
+            count: 0,
+            payments: []
+          });
+        }
+        const rec = map.get(key);
+        rec.total += Number(item.amount) || 0;
+        rec.count += 1;
+        rec.payments.push(item);
+      });
+
+      return {
+        year: targetYear,
+        list: Array.from(map.values()).sort((a, b) => b.total - a.total)
+      };
+    }
+
+    function updateVendor1099LiveHint() {
+      const vendorName = document.getElementById('exp-vendor').value.trim();
+      const dateVal = document.getElementById('exp-date').value || getTodayLocalISO();
+      const year = dateVal.slice(0, 4);
+      const is1099 = document.getElementById('exp-is-1099').checked;
+      const hintEl = document.getElementById('vendor-1099-live-status');
+
+      if (!vendorName || !is1099) {
+        hintEl.textContent = '';
+        return;
+      }
+
+      const { list } = getSubcontractorSummaryForYear(year);
+      const match = list.find(s => s.name.toLowerCase() === vendorName.toLowerCase());
+      const currentYTD = match ? match.total : 0;
+      const pendingAmt = parseFloat(document.getElementById('exp-amount').value) || 0;
+      const projected = currentYTD + pendingAmt;
+
+      if (projected >= 600) {
+        hintEl.className = 'text-[11px] font-extrabold text-rose-400';
+        hintEl.textContent = `${year} YTD: ${formatCurrency(currentYTD)} → ${formatCurrency(projected)} (1099-NEC REQUIRED)`;
+      } else if (projected >= 500) {
+        hintEl.className = 'text-[11px] font-bold text-amber-400';
+        hintEl.textContent = `${year} YTD: ${formatCurrency(currentYTD)} → ${formatCurrency(projected)} (Near $600)`;
+      } else {
+        hintEl.className = 'text-[11px] font-semibold text-slate-400';
+        hintEl.textContent = `${year} YTD Paid: ${formatCurrency(currentYTD)} / $600`;
+      }
+    }
+
+    function render1099AlertsAndModal() {
+      const selectedYear = document.getElementById('filter-year').value;
+      const { year, list } = getSubcontractorSummaryForYear(selectedYear);
+
+      const over600 = list.filter(s => s.total >= 600);
+      const near600 = list.filter(s => s.total >= 500 && s.total < 600);
+
+      const banner = document.getElementById('alert-1099-banner');
+      const dot = document.getElementById('header-1099-dot');
+
+      if (over600.length > 0 || near600.length > 0) {
+        banner.classList.remove('hidden');
+        dot.classList.remove('hidden');
+
+        if (over600.length > 0) {
+          const names = over600.map(s => `${s.name} (${formatCurrency(s.total)})`).join(', ');
+          document.getElementById('alert-1099-title').textContent =
+            `${over600.length} Subcontractor${over600.length > 1 ? 's' : ''} Exceeded $600 in ${year} — 1099-NEC Required`;
+          document.getElementById('alert-1099-sub').textContent = names;
+        } else {
+          const names = near600.map(s => `${s.name} (${formatCurrency(s.total)})`).join(', ');
+          document.getElementById('alert-1099-title').textContent =
+            `Approaching $600 1099-NEC Threshold in ${year}`;
+          document.getElementById('alert-1099-sub').textContent = names;
+        }
+      } else {
+        banner.classList.add('hidden');
+        dot.classList.add('hidden');
+      }
+
+      // Populate Modal List
+      document.getElementById('modal-1099-year-badge').textContent = year;
+      const container = document.getElementById('list-1099-subcontractors');
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="bg-slate-850 border border-slate-800 rounded-xl p-6 text-center space-y-1">
+            <p class="text-sm font-bold text-slate-300">No 1099-tracked subcontractors in ${year}</p>
+            <p class="text-xs text-slate-400">Select category "Subcontractors / Labor" or check "Track Payee for IRS 1099-NEC" when logging payouts.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = list.map(sub => {
+        const pct = Math.min(100, Math.round((sub.total / 600) * 100));
+        const isRequired = sub.total >= 600;
+        const isNear = sub.total >= 500 && sub.total < 600;
+
+        const badge = isRequired
+          ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/40">1099-NEC REQUIRED (&ge;$600)</span>`
+          : isNear
+            ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40">Approaching $600</span>`
+            : `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-800 text-slate-400 border border-slate-700">Under $600 Threshold</span>`;
+
+        const barColor = isRequired ? 'bg-rose-500' : isNear ? 'bg-amber-500' : 'bg-emerald-500';
+
+        return `
+          <div class="bg-slate-850 border ${isRequired ? 'border-rose-500/40' : 'border-slate-800'} rounded-xl p-3.5 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h4 class="text-sm font-extrabold text-white">${escapeHTML(sub.name)}</h4>
+                <p class="text-[11px] text-slate-400">${sub.count} payout${sub.count === 1 ? '' : 's'} logged in ${year}</p>
+              </div>
+              <div class="text-right">
+                <span class="text-base font-extrabold ${isRequired ? 'text-rose-400' : 'text-white'}">${formatCurrency(sub.total)}</span>
+                <div class="mt-0.5">${badge}</div>
+              </div>
+            </div>
+            <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
+              <div class="${barColor} h-full transition-all" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /**
+     * ============================================================================
+     * SELECTORS, PRESETS, & SETTINGS LIST RENDERING
+     * ============================================================================
+     */
+    function renderYearOptions() {
+      const yearSelect = document.getElementById('filter-year');
+      const currentVal = yearSelect.value || '2026';
+      const yearsSet = new Set(['2026']);
+      entries.forEach(e => {
+        if (e.date && e.date.length >= 4) yearsSet.add(e.date.slice(0, 4));
+      });
+      const sortedYears = Array.from(yearsSet).sort((a, b) => b.localeCompare(a));
+
+      yearSelect.innerHTML =
+        sortedYears.map(y => `<option value="${y}">${y}</option>`).join('') +
+        `<option value="ALL">All Years</option>`;
+
+      if (sortedYears.includes(currentVal) || currentVal === 'ALL') {
+        yearSelect.value = currentVal;
+      } else {
+        yearSelect.value = '2026';
+      }
+    }
+
+    function renderPropertySelectors() {
+      const filterSelect = document.getElementById('filter-property');
+      const expSelect = document.getElementById('exp-property');
+      const milSelect = document.getElementById('mil-property');
+
+      const prevFilter = filterSelect.value || 'ALL';
+      const prevExp = expSelect.value;
+      const prevMil = milSelect.value;
+
+      filterSelect.innerHTML =
+        `<option value="ALL">All Properties &amp; Jobs</option>` +
+        properties.map(p => `<option value="${escapeHTML(p)}">${escapeHTML(p)}</option>`).join('');
+      if (prevFilter === 'ALL' || properties.includes(prevFilter)) {
+        filterSelect.value = prevFilter;
+      }
+
+      const opts = properties.map(p => `<option value="${escapeHTML(p)}">${escapeHTML(p)}</option>`).join('');
+      expSelect.innerHTML = opts;
+      milSelect.innerHTML = opts;
+
+      if (properties.includes(prevExp)) expSelect.value = prevExp;
+      if (properties.includes(prevMil)) milSelect.value = prevMil;
+
+      // Render Settings Sites List
+      const sitesList = document.getElementById('settings-sites-list');
+      sitesList.innerHTML = properties.map((prop, idx) => `
+        <div class="flex items-center justify-between gap-2 bg-slate-850 border border-slate-800 rounded-xl px-3.5 py-2.5">
+          <span class="text-xs sm:text-sm font-semibold text-white truncate">${escapeHTML(prop)}</span>
+          ${properties.length > 1 ? `
+            <button type="button" onclick="confirmDeleteSite(${idx})"
+              class="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-950 text-slate-400 hover:text-rose-400 shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              </svg>
+            </button>
+          ` : ''}
+        </div>
+      `).join('');
+    }
+
+    function renderVendorSelectors() {
+      const selectEl = document.getElementById('exp-vendor-select');
+      const datalistEl = document.getElementById('vendor-datalist');
+
+      const sortedVendors = [...vendors].sort((a, b) => a.localeCompare(b));
+      selectEl.innerHTML =
+        `<option value="">-- Saved Vendors (${sortedVendors.length}) --</option>` +
+        sortedVendors.map(v => `<option value="${escapeHTML(v)}">${escapeHTML(v)}</option>`).join('');
+
+      datalistEl.innerHTML = sortedVendors
+        .map(v => `<option value="${escapeHTML(v)}"></option>`)
+        .join('');
+
+      // Settings Vendors List
+      const listEl = document.getElementById('settings-vendors-list');
+      listEl.innerHTML = sortedVendors.map(v => `
+        <div class="flex items-center justify-between gap-2 bg-slate-850 border border-slate-800 rounded-xl px-3.5 py-2.5">
+          <span class="text-xs sm:text-sm font-semibold text-white truncate">${escapeHTML(v)}</span>
+          <button type="button" onclick="confirmDeleteVendor('${escapeHTML(v).replace(/'/g, "\\'")}')"
+            class="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-950 text-slate-400 hover:text-rose-400 shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function renderTripPresets() {
+      const bar = document.getElementById('trip-presets-bar');
+      if (tripPresets.length === 0) {
+        bar.innerHTML = `<span class="text-[11px] text-slate-500">No saved trip presets yet.</span>`;
+      } else {
+        bar.innerHTML = tripPresets.map(preset => `
+          <button type="button" onclick="applyTripPreset('${escapeHTML(preset.id)}')"
+            class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-sky-950/60 active:scale-95 border border-slate-700 hover:border-sky-500/60 text-left shrink-0 transition">
+            <span class="block text-xs font-bold text-slate-200">${escapeHTML(preset.label)}</span>
+            <span class="block text-[10px] font-semibold text-sky-400">${Number(preset.miles).toFixed(1)} mi • ${preset.division.includes('Rental') ? 'Sched E' : 'Sched C'}</span>
+          </button>
+        `).join('');
+      }
+
+      // Settings Trip Presets List
+      const settingsList = document.getElementById('settings-trips-list');
+      settingsList.innerHTML = tripPresets.length === 0
+        ? `<p class="text-xs text-slate-500 py-4 text-center">No trip presets saved.</p>`
+        : tripPresets.map(p => `
+          <div class="flex items-center justify-between gap-2 bg-slate-850 border border-slate-800 rounded-xl px-3.5 py-2.5">
+            <div class="min-w-0">
+              <p class="text-xs sm:text-sm font-bold text-white truncate">${escapeHTML(p.label)}</p>
+              <p class="text-[11px] text-slate-400 truncate">${Number(p.miles).toFixed(1)} mi • ${escapeHTML(p.property)}</p>
+            </div>
+            <button type="button" onclick="confirmDeleteTripPreset('${escapeHTML(p.id)}')"
+              class="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-950 text-slate-400 hover:text-rose-400 shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              </svg>
+            </button>
+          </div>
+        `).join('');
+    }
+
+    function applyTripPreset(presetId) {
+      const preset = tripPresets.find(p => p.id === presetId);
+      if (!preset) return;
+
+      document.getElementById('mil-origin').value = preset.origin || '';
+      document.getElementById('mil-destination').value = preset.destination || '';
+      document.getElementById('mil-miles').value = Number(preset.miles).toFixed(1);
+      document.getElementById('mil-roundtrip').checked = Boolean(preset.roundTrip);
+
+      if (preset.property && properties.includes(preset.property)) {
+        document.getElementById('mil-property').value = preset.property;
+      }
+      if (preset.division) {
+        setDivisionUI('.div-btn-mil', 'mil-division', preset.division);
+      }
+
+      updateMileageRateAndPreview(false);
+      showToast(`Loaded "${preset.label}"`, 'info');
+    }
+
+    /**
+     * ============================================================================
+     * FILTERING, KPI CALCULATIONS, & LEDGER RENDERING
+     * ============================================================================
+     */
+    function getScopedEntries(ignoreDivisionTab = false) {
+      const yearFilter = document.getElementById('filter-year').value;
+      const propFilter = document.getElementById('filter-property').value;
+      const specialFilter = document.getElementById('filter-special').value;
+      const searchQuery = document.getElementById('ledger-search').value.trim().toLowerCase();
+
+      return entries
+        .filter(item => {
+          if (yearFilter !== 'ALL' && (!item.date || !item.date.startsWith(yearFilter))) return false;
+          if (propFilter !== 'ALL' && item.property !== propFilter) return false;
+
+          if (!ignoreDivisionTab) {
+            if (activeDivisionTab === 'MILEAGE_ONLY') {
+              if (item.type !== 'MILEAGE') return false;
+            } else if (activeDivisionTab !== 'ALL') {
+              if (item.division !== activeDivisionTab) return false;
+            }
+          }
+
+          if (specialFilter === 'HAS_RECEIPT') {
+            if (item.type !== 'EXPENSE' || !item.receiptImage) return false;
+          } else if (specialFilter === 'NO_RECEIPT_OVER_75') {
+            if (item.type !== 'EXPENSE' || item.receiptImage || (Number(item.amount) || 0) < 75) return false;
+          } else if (specialFilter === 'CAP_IMPROVEMENT') {
+            if (item.type !== 'EXPENSE' || item.taxTreatment !== 'Capital Improvement') return false;
+          } else if (specialFilter === 'ONLY_1099') {
+            if (item.type !== 'EXPENSE' || (!item.is1099 && item.category !== 'Subcontractors / Labor')) return false;
+          }
+
+          if (searchQuery) {
+            const haystack = [
+              item.vendor,
+              item.category,
+              item.property,
+              item.origin,
+              item.destination,
+              item.notes,
+              item.paymentMethod,
+              item.taxTreatment
+            ].join(' ').toLowerCase();
+            if (!haystack.includes(searchQuery)) return false;
+          }
+
+          return true;
+        })
+        .sort((a, b) => {
+          if (b.date !== a.date) return b.date.localeCompare(a.date);
+          return (b.createdAt || 0) - (a.createdAt || 0);
+        });
+    }
+
+    function renderAll() {
+      // KPIs reflect selected Year + Property/Job (ignoring tab/search so totals stay grounded)
+      const kpiEntries = getScopedEntries(true);
+
+      let totalExpenses = 0;
+      let schedERepairs = 0;
+      let schedECapImp = 0;
+      let schedCExpenses = 0;
+      let totalMiles = 0;
+      let totalMileageDeduction = 0;
+      let schedEMileageDed = 0;
+      let schedCMileageDed = 0;
+
+      kpiEntries.forEach(item => {
+        if (item.type === 'EXPENSE') {
+          const amt = Number(item.amount) || 0;
+          totalExpenses += amt;
+          if (item.division === 'Rental (Schedule E)') {
+            if (item.taxTreatment === 'Capital Improvement') {
+              schedECapImp += amt;
+            } else {
+              schedERepairs += amt;
+            }
+          } else {
+            schedCExpenses += amt;
+          }
+        } else if (item.type === 'MILEAGE') {
+          const mi = Number(item.miles) || 0;
+          const ded = Number(item.deduction) || 0;
+          totalMiles += mi;
+          totalMileageDeduction += ded;
+          if (item.division === 'Rental (Schedule E)') {
+            schedEMileageDed += ded;
+          } else {
+            schedCMileageDed += ded;
+          }
+        }
+      });
+
+      document.getElementById('kpi-total-expenses').textContent = formatCurrency(totalExpenses);
+      document.getElementById('kpi-sched-e-repairs').textContent = formatCurrency(schedERepairs);
+      document.getElementById('kpi-sched-e-cap').textContent = formatCurrency(schedECapImp);
+      document.getElementById('kpi-sched-c').textContent = formatCurrency(schedCExpenses);
+      document.getElementById('kpi-mileage-deduction').textContent = formatCurrency(totalMileageDeduction);
+      document.getElementById('kpi-mileage-miles').textContent = `${totalMiles.toFixed(1)} mi`;
+
+      // Schedule E vs Schedule C Split Bar (Expenses + Mileage Deduction)
+      const rentalCombined = schedERepairs + schedECapImp + schedEMileageDed;
+      const constrCombined = schedCExpenses + schedCMileageDed;
+      document.getElementById('split-rental-amt').textContent = formatCurrency(rentalCombined);
+      document.getElementById('split-construction-amt').textContent = formatCurrency(constrCombined);
+
+      const sumAll = rentalCombined + constrCombined;
+      if (sumAll > 0) {
+        const rPct = Math.round((rentalCombined / sumAll) * 100);
+        document.getElementById('split-bar-rental').style.width = `${rPct}%`;
+        document.getElementById('split-bar-construction').style.width = `${100 - rPct}%`;
+      } else {
+        document.getElementById('split-bar-rental').style.width = '50%';
+        document.getElementById('split-bar-construction').style.width = '50%';
+      }
+
+      // Update Receipt Count Badge in Header
+      const filtered = getScopedEntries(false);
+      const receiptsInScope = filtered.filter(e => e.type === 'EXPENSE' && e.receiptImage).length;
+      document.getElementById('receipt-count-badge').textContent = String(receiptsInScope);
+      document.getElementById('ledger-badge-count').textContent = String(filtered.length);
+
+      // Update 1099 Alerts
+      render1099AlertsAndModal();
+
+      // Render Ledger List
+      const ledgerList = document.getElementById('ledger-list');
+      if (filtered.length === 0) {
+        ledgerList.innerHTML = `
+          <div class="bg-slate-900/70 border border-slate-800 border-dashed rounded-2xl p-8 text-center space-y-2">
+            <p class="text-sm font-bold text-slate-300">No entries match your current scope</p>
+            <p class="text-xs text-slate-500 max-w-xs mx-auto">Log an expense or mileage trip above, or adjust your year, property, or search filters.</p>
+          </div>
+        `;
+        return;
+      }
+
+      ledgerList.innerHTML = filtered.map(item => {
+        const isRental = item.division === 'Rental (Schedule E)';
+        const divBadge = isRental
+          ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30">Rental • Sched E</span>`
+          : `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">Construction • Sched C</span>`;
+
+        if (item.type === 'EXPENSE') {
+          const isCapImp = isRental && item.taxTreatment === 'Capital Improvement';
+          const taxBadge = isRental
+            ? (isCapImp
+                ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/40">Cap. Imp. (27.5-Yr)</span>`
+                : `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-800 text-sky-200 border border-slate-700">Repair</span>`)
+            : '';
+
+          const is1099 = Boolean(item.is1099) || item.category === 'Subcontractors / Labor';
+          const badge1099 = is1099
+            ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30">1099 Tracked</span>`
+            : '';
+
+          const needsReceiptWarn = !item.receiptImage && (Number(item.amount) || 0) >= 75
+            ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">IRS &ge;$75: No Photo</span>`
+            : '';
+
+          const receiptBtn = item.receiptImage
+            ? `<button type="button" onclick="openReceiptViewer('${escapeHTML(item.id)}')"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold transition">
+                <img src="${item.receiptImage}" alt="Receipt thumb" class="w-4 h-4 rounded object-cover border border-emerald-400/50" />
+                <span>View Receipt</span>
+              </button>`
+            : '';
+
+          return `
+            <article class="bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-2xl p-3.5 shadow-md transition flex items-start justify-between gap-3">
+              <div class="min-w-0 flex-1 space-y-1.5">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-xs font-bold text-slate-400">${escapeHTML(item.date)}</span>
+                  ${divBadge}
+                  ${taxBadge}
+                  ${badge1099}
+                  ${needsReceiptWarn}
+                </div>
+
+                <div>
+                  <h3 class="text-sm sm:text-base font-extrabold text-white truncate">${escapeHTML(item.vendor)}</h3>
+                  <p class="text-xs font-medium text-amber-400/90">${escapeHTML(item.category)} <span class="text-slate-600">•</span> <span class="text-slate-300">${escapeHTML(item.property)}</span></p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 pt-0.5">
+                  <span class="px-2 py-0.5 rounded bg-slate-850 border border-slate-800 text-[11px] text-slate-300">${escapeHTML(item.paymentMethod || 'LLC Debit/Card')}</span>
+                  ${receiptBtn}
+                  ${item.notes ? `<span class="text-[11px] italic text-slate-400 truncate max-w-full">"${escapeHTML(item.notes)}"</span>` : ''}
+                </div>
+              </div>
+
+              <div class="flex flex-col items-end justify-between shrink-0 gap-2">
+                <span class="text-base sm:text-lg font-extrabold text-white">${formatCurrency(item.amount)}</span>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="startEditEntry('${escapeHTML(item.id)}')" title="Edit Entry"
+                    class="p-2 rounded-xl bg-slate-850 hover:bg-slate-800 text-slate-400 hover:text-amber-300 border border-slate-800 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    </svg>
+                  </button>
+                  <button type="button" onclick="confirmDeleteEntry('${escapeHTML(item.id)}')" title="Delete Entry"
+                    class="p-2 rounded-xl bg-slate-850 hover:bg-rose-950 text-slate-400 hover:text-rose-400 border border-slate-800 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        } else {
+          // MILEAGE ENTRY CARD
+          return `
+            <article class="bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-2xl p-3.5 shadow-md transition flex items-start justify-between gap-3">
+              <div class="min-w-0 flex-1 space-y-1.5">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-xs font-bold text-slate-400">${escapeHTML(item.date)}</span>
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Mileage</span>
+                  ${divBadge}
+                </div>
+
+                <div>
+                  <h3 class="text-sm sm:text-base font-extrabold text-white leading-snug">
+                    ${escapeHTML(item.origin)} <span class="text-sky-400">&rarr;</span> ${escapeHTML(item.destination)}
+                  </h3>
+                  <p class="text-xs font-medium text-slate-300 mt-0.5">${escapeHTML(item.property)}</p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-400">
+                  <span class="px-2 py-0.5 rounded bg-slate-850 border border-slate-800 text-sky-300 font-semibold">${Number(item.miles).toFixed(1)} mi @ $${Number(item.rate).toFixed(3)}/mi</span>
+                  ${item.notes ? `<span class="italic text-slate-400 truncate max-w-full">"${escapeHTML(item.notes)}"</span>` : ''}
+                </div>
+              </div>
+
+              <div class="flex flex-col items-end justify-between shrink-0 gap-2">
+                <div class="text-right">
+                  <span class="block text-base sm:text-lg font-extrabold text-emerald-400">${formatCurrency(item.deduction)}</span>
+                  <span class="block text-[10px] text-slate-400 font-semibold">IRS Deduction</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="startEditEntry('${escapeHTML(item.id)}')" title="Edit Trip"
+                    class="p-2 rounded-xl bg-slate-850 hover:bg-slate-800 text-slate-400 hover:text-sky-300 border border-slate-800 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    </svg>
+                  </button>
+                  <button type="button" onclick="confirmDeleteEntry('${escapeHTML(item.id)}')" title="Delete Trip"
+                    class="p-2 rounded-xl bg-slate-850 hover:bg-rose-950 text-slate-400 hover:text-rose-400 border border-slate-800 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        }
+      }).join('');
+    }
+
+    /**
+     * ============================================================================
+     * FORM CONTROLS, EDIT MODE, & MILEAGE CALCULATIONS
+     * ============================================================================
+     */
+    function switchModeTab(mode) {
+      const tabExp = document.getElementById('tab-expense');
+      const tabMil = document.getElementById('tab-mileage');
+      const formExp = document.getElementById('form-expense');
+      const formMil = document.getElementById('form-mileage');
+
+      if (mode === 'EXPENSE') {
+        tabExp.className = 'py-2.5 px-3 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 transition bg-amber-500 text-slate-950 shadow-sm';
+        tabMil.className = 'py-2.5 px-3 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 transition text-slate-400 hover:text-white hover:bg-slate-800/60';
+        formExp.classList.remove('hidden');
+        formMil.classList.add('hidden');
+      } else {
+        tabMil.className = 'py-2.5 px-3 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 transition bg-sky-500 text-slate-950 shadow-sm';
+        tabExp.className = 'py-2.5 px-3 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 transition text-slate-400 hover:text-white hover:bg-slate-800/60';
+        formMil.classList.remove('hidden');
+        formExp.classList.add('hidden');
+        updateMileageRateAndPreview(false);
+      }
+    }
+
+    function setDivisionUI(buttonSelector, hiddenInputId, divisionValue) {
+      const buttons = document.querySelectorAll(buttonSelector);
+      const hiddenInput = document.getElementById(hiddenInputId);
+      hiddenInput.value = divisionValue;
+
+      buttons.forEach(b => {
+        const bVal = b.getAttribute('data-division');
+        if (bVal === divisionValue) {
+          if (divisionValue.includes('Rental')) {
+            b.className = `${buttonSelector.slice(1)} py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-sky-500/20 border-sky-500 text-sky-300`;
+          } else {
+            b.className = `${buttonSelector.slice(1)} py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-amber-500/20 border-amber-500 text-amber-300`;
+          }
+        } else {
+          b.className = `${buttonSelector.slice(1)} py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-slate-850 border-slate-700 text-slate-400 hover:text-slate-200`;
+        }
+      });
+
+      // Toggle Schedule E Tax Treatment visibility for Expense form
+      if (hiddenInputId === 'exp-division') {
+        const wrapper = document.getElementById('tax-treatment-wrapper');
+        if (divisionValue === 'Rental (Schedule E)') {
+          wrapper.classList.remove('hidden');
+        } else {
+          wrapper.classList.add('hidden');
+        }
+      }
+    }
+
+    function setTaxTreatmentUI(treatmentValue) {
+      document.getElementById('exp-tax-treatment').value = treatmentValue;
+      document.querySelectorAll('.treat-btn').forEach(btn => {
+        const val = btn.getAttribute('data-treatment');
+        if (val === treatmentValue) {
+          if (val === 'Capital Improvement') {
+            btn.className = 'treat-btn py-2 px-2.5 rounded-xl border text-left transition bg-indigo-500/25 border-indigo-400 text-indigo-200';
+          } else {
+            btn.className = 'treat-btn py-2 px-2.5 rounded-xl border text-left transition bg-sky-500/20 border-sky-500 text-sky-200';
+          }
+        } else {
+          btn.className = 'treat-btn py-2 px-2.5 rounded-xl border text-left transition bg-slate-900 border-slate-700 text-slate-400 hover:text-slate-200';
+        }
+      });
+    }
+
+    function updateMileageRateAndPreview(forceDateRate = true) {
+      const dateVal = document.getElementById('mil-date').value;
+      const rateInput = document.getElementById('mil-rate');
+      const milesInput = document.getElementById('mil-miles');
+      const isRoundTrip = document.getElementById('mil-roundtrip').checked;
+      const noteEl = document.getElementById('irs-rate-note');
+      const effNoteEl = document.getElementById('mil-effective-note');
+      const liveDedEl = document.getElementById('mil-live-deduction');
+
+      const autoRate = getIRSMileageRateForDate(dateVal);
+      if (forceDateRate || !rateInput.value) {
+        rateInput.value = autoRate.toFixed(3);
+      }
+
+      if (dateVal >= '2026-07-01') {
+        noteEl.textContent = '2026 IRS Rate: $0.760/mi (Jul 1 – Dec 31, 2026)';
+      } else if (dateVal >= '2026-01-01') {
+        noteEl.textContent = '2026 IRS Rate: $0.725/mi (Jan 1 – Jun 30, 2026)';
+      } else {
+        noteEl.textContent = `Standard Rate for ${dateVal}: $${autoRate.toFixed(3)}/mi`;
+      }
+
+      const rawMiles = parseFloat(milesInput.value) || 0;
+      const effectiveMiles = isRoundTrip ? rawMiles * 2 : rawMiles;
+      const activeRate = parseFloat(rateInput.value) || 0;
+      const deduction = effectiveMiles * activeRate;
+
+      effNoteEl.textContent = isRoundTrip
+        ? `Effective Trip Miles: ${effectiveMiles.toFixed(1)} mi (${rawMiles.toFixed(1)} mi × 2 Round Trip)`
+        : `Effective Trip Miles: ${effectiveMiles.toFixed(1)} mi`;
+      liveDedEl.textContent = formatCurrency(deduction);
+    }
+
+    function handleOdometerChange() {
+      const start = parseFloat(document.getElementById('mil-odo-start').value);
+      const end = parseFloat(document.getElementById('mil-odo-end').value);
+      if (!isNaN(start) && !isNaN(end) && end > start) {
+        document.getElementById('mil-miles').value = (end - start).toFixed(1);
+        document.getElementById('mil-roundtrip').checked = false;
+        updateMileageRateAndPreview(false);
+      }
+    }
+
+    function resetExpenseForm() {
+      document.getElementById('exp-edit-id').value = '';
+      document.getElementById('exp-edit-banner').classList.add('hidden');
+      document.getElementById('tab-expense-label').textContent = 'Log Expense';
+      document.getElementById('btn-submit-expense-text').textContent = 'Save Expense Entry';
+      document.getElementById('exp-amount').value = '';
+      document.getElementById('exp-vendor').value = '';
+      document.getElementById('exp-vendor-select').value = '';
+      document.getElementById('exp-notes').value = '';
+      document.getElementById('exp-is-1099').checked =
+        document.getElementById('exp-category').value === 'Subcontractors / Labor';
+      setReceiptPreview('');
+      updateVendor1099LiveHint();
+    }
+
+    function resetMileageForm() {
+      document.getElementById('mil-edit-id').value = '';
+      document.getElementById('mil-edit-banner').classList.add('hidden');
+      document.getElementById('tab-mileage-label').textContent = 'Log Mileage';
+      document.getElementById('btn-submit-mileage-text').textContent = 'Save Mileage Trip';
+      document.getElementById('mil-origin').value = '';
+      document.getElementById('mil-destination').value = '';
+      document.getElementById('mil-odo-start').value = '';
+      document.getElementById('mil-odo-end').value = '';
+      document.getElementById('mil-miles').value = '';
+      document.getElementById('mil-roundtrip').checked = false;
+      document.getElementById('mil-notes').value = '';
+      updateMileageRateAndPreview(false);
+    }
+
+    function startEditEntry(id) {
+      const entry = entries.find(e => e.id === id);
+      if (!entry) return;
+
+      if (entry.type === 'EXPENSE') {
+        switchModeTab('EXPENSE');
+        document.getElementById('exp-edit-id').value = entry.id;
+        document.getElementById('exp-edit-banner').classList.remove('hidden');
+        document.getElementById('tab-expense-label').textContent = 'Edit Expense';
+        document.getElementById('btn-submit-expense-text').textContent = 'Update Expense Entry';
+
+        document.getElementById('exp-date').value = entry.date;
+        document.getElementById('exp-amount').value = Number(entry.amount).toFixed(2);
+        setDivisionUI('.div-btn-exp', 'exp-division', entry.division);
+        setTaxTreatmentUI(entry.taxTreatment || 'Repair / Maintenance');
+
+        if (properties.includes(entry.property)) {
+          document.getElementById('exp-property').value = entry.property;
+        }
+        document.getElementById('exp-category').value = entry.category;
+        document.getElementById('exp-vendor').value = entry.vendor;
+        document.getElementById('exp-is-1099').checked =
+          Boolean(entry.is1099) || entry.category === 'Subcontractors / Labor';
+        document.getElementById('exp-payment').value = entry.paymentMethod || 'LLC Debit/Card';
+        document.getElementById('exp-notes').value = entry.notes || '';
+        setReceiptPreview(entry.receiptImage || '');
+        updateVendor1099LiveHint();
+      } else {
+        switchModeTab('MILEAGE');
+        document.getElementById('mil-edit-id').value = entry.id;
+        document.getElementById('mil-edit-banner').classList.remove('hidden');
+        document.getElementById('tab-mileage-label').textContent = 'Edit Mileage';
+        document.getElementById('btn-submit-mileage-text').textContent = 'Update Mileage Trip';
+
+        document.getElementById('mil-date').value = entry.date;
+        if (properties.includes(entry.property)) {
+          document.getElementById('mil-property').value = entry.property;
+        }
+        setDivisionUI('.div-btn-mil', 'mil-division', entry.division);
+        document.getElementById('mil-origin').value = entry.origin || '';
+        document.getElementById('mil-destination').value = entry.destination || '';
+        document.getElementById('mil-miles').value = Number(entry.miles).toFixed(1);
+        document.getElementById('mil-roundtrip').checked = false;
+        document.getElementById('mil-rate').value = Number(entry.rate).toFixed(3);
+        document.getElementById('mil-notes').value = entry.notes || '';
+        updateMileageRateAndPreview(false);
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /**
+     * ============================================================================
+     * MODALS & DELETE CONFIRMATIONS
+     * ============================================================================
+     */
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function openSettingsModal(tabName = 'sites') {
+      openModal('modal-settings');
+      document.querySelectorAll('.stab-btn').forEach(btn => {
+        const t = btn.getAttribute('data-stab');
+        btn.className = t === tabName
+          ? 'stab-btn py-2 rounded-lg text-xs font-bold bg-amber-500 text-slate-950'
+          : 'stab-btn py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white';
+      });
+      document.querySelectorAll('.settings-panel').forEach(panel => {
+        panel.classList.toggle('hidden', panel.id !== `spanel-${tabName}`);
+      });
+    }
+
+    function openReceiptViewer(entryId) {
+      const entry = entries.find(e => e.id === entryId);
+      if (!entry || !entry.receiptImage) return;
+
+      currentViewerEntryId = entryId;
+      document.getElementById('viewer-title').textContent = `${entry.vendor} — ${formatCurrency(entry.amount)}`;
+      document.getElementById('viewer-subtitle').textContent = `${entry.date} • ${entry.property} • ${entry.category}`;
+      document.getElementById('viewer-img').src = entry.receiptImage;
+      openModal('modal-receipt-viewer');
+    }
+
+    function confirmDeleteEntry(id) {
+      const entry = entries.find(e => e.id === id);
+      if (!entry) return;
+
+      document.getElementById('confirm-title').textContent =
+        entry.type === 'EXPENSE' ? `Delete ${entry.vendor} Expense?` : 'Delete Mileage Trip?';
+      document.getElementById('confirm-desc').textContent =
+        entry.type === 'EXPENSE'
+          ? `${entry.date} • ${formatCurrency(entry.amount)} (${entry.property})`
+          : `${entry.date} • ${Number(entry.miles).toFixed(1)} mi (${entry.property})`;
+
+      pendingDeleteAction = () => {
+        entries = entries.filter(e => e.id !== id);
+        saveEntries();
+        renderAll();
+        showToast('Entry deleted.', 'info');
+      };
+      openModal('modal-confirm-delete');
+    }
+
+    function confirmDeleteSite(idx) {
+      const name = properties[idx];
+      if (!name || properties.length <= 1) return;
+      document.getElementById('confirm-title').textContent = 'Remove Property / Job?';
+      document.getElementById('confirm-desc').textContent = `Remove "${name}" from selector list? Existing entries remain intact.`;
+      pendingDeleteAction = () => {
+        properties.splice(idx, 1);
+        saveProperties();
+        renderPropertySelectors();
+        renderAll();
+        showToast('Site removed.', 'info');
+      };
+      openModal('modal-confirm-delete');
+    }
+
+    function confirmDeleteVendor(vendorName) {
+      document.getElementById('confirm-title').textContent = 'Remove Saved Vendor?';
+      document.getElementById('confirm-desc').textContent = `Remove "${vendorName}" from quick-select vendors?`;
+      pendingDeleteAction = () => {
+        vendors = vendors.filter(v => v !== vendorName);
+        saveVendors();
+        renderVendorSelectors();
+        showToast('Vendor removed.', 'info');
+      };
+      openModal('modal-confirm-delete');
+    }
+
+    function confirmDeleteTripPreset(presetId) {
+      document.getElementById('confirm-title').textContent = 'Delete Saved Trip Preset?';
+      document.getElementById('confirm-desc').textContent = 'Remove this 1-tap route preset?';
+      pendingDeleteAction = () => {
+        tripPresets = tripPresets.filter(p => p.id !== presetId);
+        saveTripPresets();
+        renderTripPresets();
+        showToast('Trip preset removed.', 'info');
+      };
+      openModal('modal-confirm-delete');
+    }
+
+    /**
+     * ============================================================================
+     * TAX-READY CSV EXPORT
+     * ============================================================================
+     */
+    function escapeCSVField(value) {
+      const str = value === null || value === undefined ? '' : String(value);
+      if (str.includes('"') || str.includes(',') || str.includes('\n') || str.includes('\r')) {
+        return `"${str.replace(/"/g, '""')}"`;
+      }
+      return str;
+    }
+
+    function generateCSVContent() {
+      const headers = [
+        'Date',
+        'Entry Type',
+        'Division (Schedule)',
+        'Tax Treatment (Repair vs Improvement)',
+        'Property / Job Site',
+        'Category',
+        'Vendor / Payee',
+        '1099 Eligible',
+        'Payment Method',
+        'Origin',
+        'Destination',
+        'Miles',
+        'IRS Rate',
+        'Amount / Deduction ($)',
+        'Has Receipt',
+        'Notes'
+      ];
+
+      const records = getScopedEntries(false);
+      const rows = records.map(item => {
+        if (item.type === 'EXPENSE') {
+          const isRental = item.division === 'Rental (Schedule E)';
+          const treatment = isRental ? (item.taxTreatment || 'Repair / Maintenance') : 'Schedule C Expense';
+          const is1099 = Boolean(item.is1099) || item.category === 'Subcontractors / Labor';
+
+          return [
+            item.date,
+            'Expense',
+            item.division,
+            treatment,
+            item.property,
+            item.category,
+            item.vendor,
+            is1099 ? 'Yes' : 'No',
+            item.paymentMethod || '',
+            '',
+            '',
+            '',
+            '',
+            (Number(item.amount) || 0).toFixed(2),
+            item.receiptImage ? 'Yes' : 'No',
+            item.notes || ''
+          ].map(escapeCSVField).join(',');
+        } else {
+          return [
+            item.date,
+            'Mileage',
+            item.division,
+            'IRS Standard Mileage',
+            item.property,
+            'Business Mileage',
+            '',
+            'No',
+            'Standard Mileage',
+            item.origin || '',
+            item.destination || '',
+            (Number(item.miles) || 0).toFixed(1),
+            (Number(item.rate) || 0).toFixed(3),
+            (Number(item.deduction) || 0).toFixed(2),
+            'N/A',
+            item.notes || ''
+          ].map(escapeCSVField).join(',');
+        }
+      });
+
+      return [headers.join(','), ...rows].join('\r\n');
+    }
+
+    async function exportCSV() {
+      const records = getScopedEntries(false);
+      if (records.length === 0) {
+        showToast('No entries match current filter to export.', 'error');
+        return;
+      }
+
+      const csvText = generateCSVContent();
+      const yearVal = document.getElementById('filter-year').value;
+      const filename = `Ohvertime_Properties_LLC_${yearVal}_${getTodayLocalISO()}.csv`;
+      document.getElementById('csv-fallback-textarea').value = csvText;
+
+      const blob = new Blob([csvText], { type: 'text/csv;charset=utf-8;' });
+      try {
+        const file = new File([blob], filename, { type: 'text/csv' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: 'Ohvertime Properties LLC — Tax & Expense CSV',
+            text: `Expense & Mileage Ledger (${records.length} entries)`
+          });
+          showToast('CSV shared successfully!', 'success');
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+
+      try {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', filename);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        showToast(`Exported ${filename}`, 'success');
+      } catch (e) {
+        openModal('modal-csv-copy');
+      }
+    }
+
+    /**
+     * ============================================================================
+     * PURE VANILLA JS OFFLINE ZIP ARCHIVE BUILDER (STORE / UNCOMPRESSED ZIP)
+     * Packages every attached receipt JPEG + Receipt_Index.html into a real .zip!
+     * ============================================================================
+     */
+    const CRC32_TABLE = (() => {
+      const table = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) {
+          c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        }
+        table[i] = c;
+      }
+      return table;
+    })();
+
+    function computeCRC32(uint8Array) {
+      let crc = 0xFFFFFFFF;
+      for (let i = 0; i < uint8Array.length; i++) {
+        crc = CRC32_TABLE[(crc ^ uint8Array[i]) & 0xFF] ^ (crc >>> 8);
+      }
+      return (crc ^ 0xFFFFFFFF) >>> 0;
+    }
+
+    function dataURLToUint8Array(dataUrl) {
+      const base64 = dataUrl.split(',')[1] || '';
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return bytes;
+    }
+
+    function buildOfflineZipBlob(filesArray) {
+      const encoder = new TextEncoder();
+      const localParts = [];
+      const centralParts = [];
+      let offset = 0;
+
+      const now = new Date();
+      const dosTime = ((now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1)) & 0xFFFF;
+      const dosDate = (((Math.max(1980, now.getFullYear()) - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate()) & 0xFFFF;
+
+      filesArray.forEach(file => {
+        const nameBytes = encoder.encode(file.name);
+        const dataBytes = file.data;
+        const crc = computeCRC32(dataBytes);
+        const size = dataBytes.length;
+
+        // Local file header (30 bytes + filename)
+        const localHeader = new ArrayBuffer(30 + nameBytes.length);
+        const lv = new DataView(localHeader);
+        lv.setUint32(0, 0x04034b50, true); // Local file header signature
+        lv.setUint16(4, 20, true);         // Version needed (2.0)
+        lv.setUint16(6, 0x0800, true);     // UTF-8 filename flag
+        lv.setUint16(8, 0, true);          // Compression method: 0 (Store)
+        lv.setUint16(10, dosTime, true);
+        lv.setUint16(12, dosDate, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, size, true);      // Compressed size
+        lv.setUint32(22, size, true);      // Uncompressed size
+        lv.setUint16(26, nameBytes.length, true);
+        lv.setUint16(28, 0, true);         // Extra field length
+        new Uint8Array(localHeader, 30).set(nameBytes);
+
+        localParts.push(new Uint8Array(localHeader), dataBytes);
+
+        // Central directory file header (46 bytes + filename)
+        const centralHeader = new ArrayBuffer(46 + nameBytes.length);
+        const cv = new DataView(centralHeader);
+        cv.setUint32(0, 0x02014b50, true); // Central directory signature
+        cv.setUint16(4, 20, true);         // Version made by
+        cv.setUint16(6, 20, true);         // Version needed
+        cv.setUint16(8, 0x0800, true);     // UTF-8 flag
+        cv.setUint16(10, 0, true);         // Method: Store
+        cv.setUint16(12, dosTime, true);
+        cv.setUint16(14, dosDate, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, size, true);
+        cv.setUint32(24, size, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint16(30, 0, true);         // Extra length
+        cv.setUint16(32, 0, true);         // Comment length
+        cv.setUint16(34, 0, true);         // Disk number start
+        cv.setUint16(36, 0, true);         // Internal attributes
+        cv.setUint32(38, 0, true);         // External attributes
+        cv.setUint32(42, offset, true);    // Relative offset of local header
+        new Uint8Array(centralHeader, 46).set(nameBytes);
+
+        centralParts.push(new Uint8Array(centralHeader));
+        offset += localHeader.byteLength + size;
+      });
+
+      const centralStartOffset = offset;
+      let centralSize = 0;
+      centralParts.forEach(part => { centralSize += part.length; });
+
+      // End of Central Directory Record (22 bytes)
+      const eocd = new ArrayBuffer(22);
+      const ev = new DataView(eocd);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(4, 0, true);
+      ev.setUint16(6, 0, true);
+      ev.setUint16(8, filesArray.length, true);
+      ev.setUint16(10, filesArray.length, true);
+      ev.setUint32(12, centralSize, true);
+      ev.setUint32(16, centralStartOffset, true);
+      ev.setUint16(20, 0, true);
+
+      return new Blob([...localParts, ...centralParts, new Uint8Array(eocd)], {
+        type: 'application/zip'
+      });
+    }
+
+    function buildReceiptIndexHTML(receiptEntries, yearLabel) {
+      const cardsHTML = receiptEntries.map((item, idx) => {
+        const amtStr = (Number(item.amount) || 0).toFixed(2);
+        const jpgName = `${item.date}_${sanitizeFilenamePart(item.vendor)}_$${amtStr}_${idx + 1}.jpg`;
+        return `
+          <div style="border:1px solid #cbd5e1; border-radius:10px; padding:14px; margin-bottom:18px; page-break-inside:avoid; background:#fff;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:1px solid #e2e8f0; padding-bottom:8px; margin-bottom:10px;">
+              <div>
+                <strong style="font-size:15px; color:#0f172a;">${escapeHTML(item.vendor)}</strong>
+                <div style="font-size:12px; color:#475569;">${escapeHTML(item.date)} &bull; ${escapeHTML(item.property)} &bull; ${escapeHTML(item.category)}</div>
+                <div style="font-size:11px; color:#64748b;">${escapeHTML(item.division)} (${escapeHTML(item.taxTreatment || 'Expense')}) &bull; File: ${escapeHTML(jpgName)}</div>
+              </div>
+              <div style="font-size:17px; font-weight:800; color:#0f172a;">${formatCurrency(item.amount)}</div>
+            </div>
+            ${item.notes ? `<div style="font-size:12px; color:#334155; margin-bottom:8px;">Notes: ${escapeHTML(item.notes)}</div>` : ''}
+            <div style="text-align:center;">
+              <img src="${item.receiptImage}" alt="Receipt" style="max-width:100%; max-height:460px; border:1px solid #e2e8f0; border-radius:6px;" />
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Ohvertime Properties LLC — Receipt Packet (${escapeHTML(yearLabel)})</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background:#f8fafc; color:#0f172a; max-width:820px; margin:0 auto; padding:24px; }
+    @media print { body { background:#fff; padding:0; } .no-print { display:none; } }
+  </style>
+</head>
+<body>
+  <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #0f172a; padding-bottom:12px; margin-bottom:20px;">
+    <div>
+      <h1 style="margin:0; font-size:20px;">Ohvertime Properties LLC — Tax Receipt Packet</h1>
+      <p style="margin:4px 0 0; font-size:13px; color:#475569;">Scope: ${escapeHTML(yearLabel)} &bull; ${receiptEntries.length} Attached Receipt(s)</p>
+    </div>
+    <button class="no-print" onclick="window.print()" style="padding:10px 16px; background:#0f172a; color:#fff; border:none; border-radius:8px; font-weight:700; cursor:pointer;">Print / Save PDF</button>
+  </div>
+  ${cardsHTML}
+</body>
+</html>`;
+    }
+
+    async function exportReceiptsZIP() {
+      const receiptEntries = getScopedEntries(false).filter(e => e.type === 'EXPENSE' && e.receiptImage);
+      if (receiptEntries.length === 0) {
+        showToast('No attached receipt photos in the current filter.', 'error');
+        return;
+      }
+
+      const yearVal = document.getElementById('filter-year').value;
+      const zipFiles = [];
+
+      receiptEntries.forEach((item, idx) => {
+        const amtStr = (Number(item.amount) || 0).toFixed(2);
+        const filename = `${item.date}_${sanitizeFilenamePart(item.vendor)}_$${amtStr}_${idx + 1}.jpg`;
+        zipFiles.push({
+          name: filename,
+          data: dataURLToUint8Array(item.receiptImage)
+        });
+      });
+
+      const indexHtml = buildReceiptIndexHTML(receiptEntries, yearVal);
+      zipFiles.push({
+        name: 'Receipt_Index.html',
+        data: new TextEncoder().encode(indexHtml)
+      });
+
+      const zipBlob = buildOfflineZipBlob(zipFiles);
+      const zipFilename = `Ohvertime_Receipts_${yearVal}.zip`;
+
+      try {
+        const file = new File([zipBlob], zipFilename, { type: 'application/zip' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: `Ohvertime Properties LLC Receipts (${yearVal})`,
+            text: `${receiptEntries.length} compressed receipt JPEGs + Receipt_Index.html`
+          });
+          showToast('Receipt ZIP shared!', 'success');
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+
+      const url = URL.createObjectURL(zipBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = zipFilename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 2500);
+      showToast(`Downloaded ${zipFilename} (${receiptEntries.length} receipts)`, 'success');
+    }
+
+    function openPrintableReceiptPacket() {
+      const receiptEntries = getScopedEntries(false).filter(e => e.type === 'EXPENSE' && e.receiptImage);
+      if (receiptEntries.length === 0) {
+        showToast('No attached receipt photos in the current filter.', 'error');
+        return;
+      }
+      const yearVal = document.getElementById('filter-year').value;
+      const html = buildReceiptIndexHTML(receiptEntries, yearVal);
+      const win = window.open('', '_blank');
+      if (win) {
+        win.document.open();
+        win.document.write(html);
+        win.document.close();
+      } else {
+        showToast('Pop-up blocked—use the Receipts ZIP button instead.', 'error');
+      }
+    }
+
+    async function shareSingleReceiptFromViewer() {
+      const entry = entries.find(e => e.id === currentViewerEntryId);
+      if (!entry || !entry.receiptImage) return;
+
+      const amtStr = (Number(entry.amount) || 0).toFixed(2);
+      const filename = `${entry.date}_${sanitizeFilenamePart(entry.vendor)}_$${amtStr}.jpg`;
+      const bytes = dataURLToUint8Array(entry.receiptImage);
+      const blob = new Blob([bytes], { type: 'image/jpeg' });
+
+      try {
+        const file = new File([blob], filename, { type: 'image/jpeg' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: `${entry.vendor} Receipt (${formatCurrency(entry.amount)})`
+          });
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      showToast(`Saved ${filename}`, 'success');
+    }
+
+    /**
+     * ============================================================================
+     * JSON BACKUP EXPORT & IMPORT
+     * ============================================================================
+     */
+    async function exportJSONBackup() {
+      const payload = {
+        app: 'Ohvertime Properties LLC Expense, Mileage & Tax Ledger',
+        version: 2,
+        exportedAt: new Date().toISOString(),
+        properties,
+        vendors,
+        tripPresets,
+        entries
+      };
+
+      const jsonStr = JSON.stringify(payload, null, 2);
+      const filename = `Ohvertime_LLC_Full_Backup_${getTodayLocalISO()}.json`;
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+
+      try {
+        const file = new File([blob], filename, { type: 'application/json' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: 'Ohvertime Properties LLC Full Backup'
+          });
+          showToast('JSON backup shared!', 'success');
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      showToast(`Backup saved: ${filename}`, 'success');
+    }
+
+    function handleImportJSON(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || !Array.isArray(parsed.entries)) {
+            throw new Error('Invalid backup file');
+          }
+
+          if (Array.isArray(parsed.properties)) {
+            parsed.properties.forEach(p => {
+              if (typeof p === 'string' && p.trim() && !properties.includes(p.trim())) {
+                properties.push(p.trim());
+              }
+            });
+            saveProperties();
+          }
+
+          if (Array.isArray(parsed.vendors)) {
+            parsed.vendors.forEach(v => {
+              if (typeof v === 'string' && v.trim() && !vendors.includes(v.trim())) {
+                vendors.push(v.trim());
+              }
+            });
+            saveVendors();
+          }
+
+          if (Array.isArray(parsed.tripPresets)) {
+            const presetIds = new Set(tripPresets.map(p => p.id));
+            parsed.tripPresets.forEach(tp => {
+              if (tp && tp.id && !presetIds.has(tp.id)) {
+                tripPresets.push(tp);
+              }
+            });
+            saveTripPresets();
+          }
+
+          const existingIds = new Set(entries.map(item => item.id));
+          let added = 0;
+          parsed.entries.forEach(item => {
+            if (item && item.id && !existingIds.has(item.id)) {
+              entries.push(item);
+              added++;
+            }
+          });
+
+          saveEntries();
+          renderYearOptions();
+          renderPropertySelectors();
+          renderVendorSelectors();
+          renderTripPresets();
+          renderAll();
+          closeModal('modal-settings');
+          showToast(`Restored ${added} entries from backup!`, 'success');
+        } catch (err) {
+          showToast('Could not read JSON backup file.', 'error');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    /**
+     * ============================================================================
+     * EVENT LISTENERS & APP INITIALIZATION
+     * ============================================================================
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+
+      const today = getTodayLocalISO();
+      document.getElementById('exp-date').value = today;
+      document.getElementById('mil-date').value = today;
+
+      renderYearOptions();
+      renderPropertySelectors();
+      renderVendorSelectors();
+      renderTripPresets();
+      updateMileageRateAndPreview(true);
+      renderAll();
+
+      // Mode Tabs
+      document.getElementById('tab-expense').addEventListener('click', () => switchModeTab('EXPENSE'));
+      document.getElementById('tab-mileage').addEventListener('click', () => switchModeTab('MILEAGE'));
+
+      // Division Toggles
+      document.querySelectorAll('.div-btn-exp').forEach(btn => {
+        btn.addEventListener('click', () => {
+          setDivisionUI('.div-btn-exp', 'exp-division', btn.getAttribute('data-division'));
+        });
+      });
+
+      document.querySelectorAll('.div-btn-mil').forEach(btn => {
+        btn.addEventListener('click', () => {
+          setDivisionUI('.div-btn-mil', 'mil-division', btn.getAttribute('data-division'));
+        });
+      });
+
+      // Schedule E Tax Treatment Toggle
+      document.querySelectorAll('.treat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          setTaxTreatmentUI(btn.getAttribute('data-treatment'));
+        });
+      });
+
+      // Vendor Dropdown -> Input Sync & Auto-1099 Check
+      document.getElementById('exp-vendor-select').addEventListener('change', (e) => {
+        if (e.target.value) {
+          document.getElementById('exp-vendor').value = e.target.value;
+          updateVendor1099LiveHint();
+        }
+      });
+
+      document.getElementById('exp-vendor').addEventListener('input', updateVendor1099LiveHint);
+      document.getElementById('exp-amount').addEventListener('input', updateVendor1099LiveHint);
+      document.getElementById('exp-date').addEventListener('change', updateVendor1099LiveHint);
+      document.getElementById('exp-is-1099').addEventListener('change', updateVendor1099LiveHint);
+
+      document.getElementById('exp-category').addEventListener('change', (e) => {
+        if (e.target.value === 'Subcontractors / Labor') {
+          document.getElementById('exp-is-1099').checked = true;
+        }
+        updateVendor1099LiveHint();
+      });
+
+      // Receipt Photo Compression Input
+      document.getElementById('exp-receipt-input').addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          showToast('Compressing receipt photo...', 'info');
+          const compressed = await compressReceiptImage(file);
+          setReceiptPreview(compressed.dataUrl, `JPEG (${compressed.width}×${compressed.height}) • ${compressed.sizeKB} KB`);
+          showToast(`Receipt attached (${compressed.sizeKB} KB)!`, 'success');
+        } catch (err) {
+          showToast(err.message || 'Could not process image.', 'error');
+        }
+      });
+
+      document.getElementById('btn-remove-receipt').addEventListener('click', () => {
+        setReceiptPreview('');
+      });
+
+      document.getElementById('receipt-preview-img').addEventListener('click', () => {
+        if (!currentReceiptDataUrl) return;
+        document.getElementById('viewer-title').textContent = 'Pending Receipt Preview';
+        document.getElementById('viewer-subtitle').textContent = 'Not yet saved to ledger';
+        document.getElementById('viewer-img').src = currentReceiptDataUrl;
+        openModal('modal-receipt-viewer');
+      });
+
+      // Cancel Edit Buttons
+      document.getElementById('btn-cancel-exp-edit').addEventListener('click', resetExpenseForm);
+      document.getElementById('btn-cancel-mil-edit').addEventListener('click', resetMileageForm);
+
+      // Expense Form Submit (Create or Update + Auto-Save Vendor)
+      document.getElementById('form-expense').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const amount = parseFloat(document.getElementById('exp-amount').value);
+        if (isNaN(amount) || amount <= 0) {
+          showToast('Enter a valid expense amount.', 'error');
+          return;
+        }
+
+        const vendorName = document.getElementById('exp-vendor').value.trim();
+        if (!vendorName) {
+          showToast('Enter a vendor or payee name.', 'error');
+          return;
+        }
+
+        // Auto-save new vendor to persistent dropdown list
+        if (!vendors.some(v => v.toLowerCase() === vendorName.toLowerCase())) {
+          vendors.push(vendorName);
+          saveVendors();
+          renderVendorSelectors();
+        }
+
+        const division = document.getElementById('exp-division').value;
+        const category = document.getElementById('exp-category').value;
+        const is1099 = document.getElementById('exp-is-1099').checked || category === 'Subcontractors / Labor';
+        const editId = document.getElementById('exp-edit-id').value;
+
+        const payload = {
+          id: editId || ('exp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+          type: 'EXPENSE',
+          date: document.getElementById('exp-date').value || getTodayLocalISO(),
+          amount: Number(amount.toFixed(2)),
+          division,
+          taxTreatment: division === 'Rental (Schedule E)'
+            ? document.getElementById('exp-tax-treatment').value
+            : 'Schedule C Expense',
+          property: document.getElementById('exp-property').value,
+          category,
+          vendor: vendorName,
+          is1099,
+          paymentMethod: document.getElementById('exp-payment').value,
+          notes: document.getElementById('exp-notes').value.trim(),
+          receiptImage: currentReceiptDataUrl || '',
+          createdAt: editId
+            ? (entries.find(x => x.id === editId)?.createdAt || Date.now())
+            : Date.now()
+        };
+
+        if (editId) {
+          const idx = entries.findIndex(x => x.id === editId);
+          if (idx !== -1) entries[idx] = payload;
+          showToast(`Updated ${formatCurrency(payload.amount)} expense!`, 'success');
+        } else {
+          entries.unshift(payload);
+          showToast(`Saved ${formatCurrency(payload.amount)} to ${payload.vendor}!`, 'success');
+        }
+
+        saveEntries();
+        renderYearOptions();
+        resetExpenseForm();
+        renderAll();
+      });
+
+      // Mileage Form Listeners & Submit
+      document.getElementById('mil-date').addEventListener('change', () => updateMileageRateAndPreview(true));
+      document.getElementById('mil-miles').addEventListener('input', () => updateMileageRateAndPreview(false));
+      document.getElementById('mil-rate').addEventListener('input', () => updateMileageRateAndPreview(false));
+      document.getElementById('mil-roundtrip').addEventListener('change', () => updateMileageRateAndPreview(false));
+      document.getElementById('mil-odo-start').addEventListener('input', handleOdometerChange);
+      document.getElementById('mil-odo-end').addEventListener('input', handleOdometerChange);
+
+      document.getElementById('btn-reset-irs-rate').addEventListener('click', () => {
+        updateMileageRateAndPreview(true);
+        showToast('Applied 2026 IRS rate for date.', 'info');
+      });
+
+      document.getElementById('btn-save-trip-preset').addEventListener('click', () => {
+        const origin = document.getElementById('mil-origin').value.trim();
+        const destination = document.getElementById('mil-destination').value.trim();
+        const rawMiles = parseFloat(document.getElementById('mil-miles').value);
+        const isRT = document.getElementById('mil-roundtrip').checked;
+
+        if (!origin || !destination || isNaN(rawMiles) || rawMiles <= 0) {
+          showToast('Fill Origin, Destination, and Miles first to save a preset.', 'error');
+          return;
+        }
+
+        const effectiveMiles = isRT ? rawMiles * 2 : rawMiles;
+        const label = `${origin} → ${destination}${isRT ? ' (Round Trip)' : ''}`;
+
+        tripPresets.push({
+          id: 'preset_' + Date.now(),
+          label,
+          origin,
+          destination: isRT && !destination.toLowerCase().includes('round trip')
+            ? `${destination} (Round Trip)`
+            : destination,
+          miles: Number(effectiveMiles.toFixed(1)),
+          roundTrip: false,
+          division: document.getElementById('mil-division').value,
+          property: document.getElementById('mil-property').value
+        });
+
+        saveTripPresets();
+        renderTripPresets();
+        showToast('Saved 1-tap trip preset!', 'success');
+      });
+
+      document.getElementById('form-mileage').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const rawMiles = parseFloat(document.getElementById('mil-miles').value);
+        const rate = parseFloat(document.getElementById('mil-rate').value);
+        const isRT = document.getElementById('mil-roundtrip').checked;
+
+        if (isNaN(rawMiles) || rawMiles <= 0) {
+          showToast('Enter valid miles driven.', 'error');
+          return;
+        }
+        if (isNaN(rate) || rate <= 0) {
+          showToast('Enter a valid IRS rate.', 'error');
+          return;
+        }
+
+        const effectiveMiles = Number((isRT ? rawMiles * 2 : rawMiles).toFixed(1));
+        const deduction = Number((effectiveMiles * rate).toFixed(2));
+        const editId = document.getElementById('mil-edit-id').value;
+
+        const payload = {
+          id: editId || ('mil_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+          type: 'MILEAGE',
+          date: document.getElementById('mil-date').value || getTodayLocalISO(),
+          division: document.getElementById('mil-division').value,
+          property: document.getElementById('mil-property').value,
+          origin: document.getElementById('mil-origin').value.trim(),
+          destination: document.getElementById('mil-destination').value.trim(),
+          miles: effectiveMiles,
+          rate: Number(rate.toFixed(3)),
+          deduction,
+          notes: document.getElementById('mil-notes').value.trim(),
+          createdAt: editId
+            ? (entries.find(x => x.id === editId)?.createdAt || Date.now())
+            : Date.now()
+        };
+
+        if (editId) {
+          const idx = entries.findIndex(x => x.id === editId);
+          if (idx !== -1) entries[idx] = payload;
+          showToast(`Updated ${effectiveMiles} mi trip!`, 'success');
+        } else {
+          entries.unshift(payload);
+          showToast(`Saved ${effectiveMiles} mi (${formatCurrency(deduction)} deduction)!`, 'success');
+        }
+
+        saveEntries();
+        renderYearOptions();
+        resetMileageForm();
+        renderAll();
+      });
+
+      // Dashboard & Ledger Filters
+      document.getElementById('filter-year').addEventListener('change', renderAll);
+      document.getElementById('filter-property').addEventListener('change', renderAll);
+      document.getElementById('filter-special').addEventListener('change', renderAll);
+      document.getElementById('ledger-search').addEventListener('input', renderAll);
+
+      document.querySelectorAll('.div-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeDivisionTab = btn.getAttribute('data-divtab');
+          document.querySelectorAll('.div-tab-btn').forEach(b => {
+            const active = b.getAttribute('data-divtab') === activeDivisionTab;
+            b.className = active
+              ? 'div-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold transition shrink-0 bg-amber-500 text-slate-950'
+              : 'div-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold transition shrink-0 bg-slate-850 text-slate-300 border border-slate-800 hover:border-slate-700';
+          });
+          renderAll();
+        });
+      });
+
+      // Header & Modal Buttons
+      document.getElementById('btn-open-1099').addEventListener('click', () => openModal('modal-1099'));
+      document.getElementById('alert-1099-banner').addEventListener('click', () => openModal('modal-1099'));
+      document.getElementById('btn-open-settings').addEventListener('click', () => openSettingsModal('sites'));
+      document.getElementById('btn-export-csv').addEventListener('click', exportCSV);
+      document.getElementById('btn-export-zip').addEventListener('click', exportReceiptsZIP);
+      document.getElementById('btn-open-printable-packet').addEventListener('click', openPrintableReceiptPacket);
+      document.getElementById('btn-share-single-receipt').addEventListener('click', shareSingleReceiptFromViewer);
+
+      // Settings Sub-Tabs
+      document.querySelectorAll('.stab-btn').forEach(btn => {
+        btn.addEventListener('click', () => openSettingsModal(btn.getAttribute('data-stab')));
+      });
+
+      // Add Property/Site
+      document.getElementById('form-add-property').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('new-property-name');
+        const name = input.value.trim();
+        if (!name) return;
+        if (properties.some(p => p.toLowerCase() === name.toLowerCase())) {
+          showToast('Property or job already exists.', 'error');
+          return;
+        }
+        properties.push(name);
+        saveProperties();
+        renderPropertySelectors();
+        document.getElementById('exp-property').value = name;
+        document.getElementById('mil-property').value = name;
+        input.value = '';
+        showToast(`Added "${name}"`, 'success');
+      });
+
+      // Add Vendor
+      document.getElementById('form-add-vendor').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('new-vendor-name');
+        const name = input.value.trim();
+        if (!name) return;
+        if (vendors.some(v => v.toLowerCase() === name.toLowerCase())) {
+          showToast('Vendor already exists.', 'error');
+          return;
+        }
+        vendors.push(name);
+        saveVendors();
+        renderVendorSelectors();
+        document.getElementById('exp-vendor').value = name;
+        input.value = '';
+        showToast(`Saved vendor "${name}"`, 'success');
+      });
+
+      // Confirm Delete Modal Button
+      document.getElementById('btn-confirm-delete-yes').addEventListener('click', () => {
+        if (typeof pendingDeleteAction === 'function') {
+          pendingDeleteAction();
+          pendingDeleteAction = null;
+        }
+        closeModal('modal-confirm-delete');
+      });
+
+      // CSV Copy Fallback
+      document.getElementById('btn-copy-csv-text').addEventListener('click', () => {
+        const ta = document.getElementById('csv-fallback-textarea');
+        ta.select();
+        ta.setSelectionRange(0, 99999);
+        try {
+          document.execCommand('copy');
+          showToast('CSV copied to clipboard!', 'success');
+        } catch (err) {
+          showToast('Select all and copy manually.', 'error');
+        }
+      });
+
+      // JSON Backup Export & Import
+      document.getElementById('btn-export-json').addEventListener('click', exportJSONBackup);
+      document.getElementById('input-import-json').addEventListener('change', handleImportJSON);
+    });
+  </script>
+</body>
+</html>
