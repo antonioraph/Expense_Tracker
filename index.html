@@ -1,1 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ohvertime Properties LLC — Expense &amp; Mileage Ledger</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Ohvertime Ledger" />
+  <link id="dynamic-apple-icon" rel="apple-touch-icon" href="" />
+  <link id="dynamic-favicon" rel="icon" type="image/png" href="" />
+  <link id="dynamic-manifest" rel="manifest" href="" />
+  <style>
+    :root {
+      --bg: #080d18;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #283548;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.16);
+      --rental: #10b981;
+      --rental-soft: rgba(16, 185, 129, 0.16);
+      --const: #3b82f6;
+      --const-soft: rgba(59, 130, 246, 0.16);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.16);
+      --purple: #a855f7;
+      --purple-soft: rgba(168, 85, 247, 0.16);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); padding-bottom: 92px; line-height: 1.4; }
+    button { cursor: pointer; touch-action: manipulation; }
+    header { position: sticky; top: 0; z-index: 30; background: rgba(8, 13, 24, 0.94); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-badge { width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(145deg, #1e293b, #0f172a); border: 1.5px solid rgba(245, 158, 11, 0.55); display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0; }
+    .brand-badge svg { width: 16px; height: 9px; stroke: var(--accent); fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+    .brand-badge span { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.02em; color: #fff; line-height: 1; margin-top: 1px; }
+    .brand-text { min-width: 0; }
+    .brand-text h1 { margin: 0; font-size: 0.96rem; font-weight: 800; letter-spacing: 0.02em; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { display: flex; align-items: center; gap: 6px; margin-top: 2px; flex-wrap: wrap; }
+    .brand-text span { font-size: 0.68rem; color: var(--accent); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+    .sync-pill { display: inline-flex; align-items: center; gap: 4px; font-size: 0.64rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); }
+    .sync-pill.online { background: var(--rental-soft); border-color: rgba(16,185,129,0.4); color: #34d399; }
+    .sync-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .header-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .btn-header { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 7px 10px; font-size: 0.76rem; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; }
+    .btn-header.primary { background: var(--accent); color: #0b1120; border-color: var(--accent); }
+    .btn-header:active { transform: scale(0.97); }
+    .container { max-width: 760px; margin: 0 auto; padding: 14px; }
+    .alert-banner { background: var(--danger-soft); border: 1px solid rgba(239, 68, 68, 0.45); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 0.8rem; color: #fecaca; }
+    .alert-banner strong { color: #fff; }
+    .alert-btn { background: var(--danger); color: #fff; border: none; border-radius: 8px; padding: 6px 10px; font-size: 0.74rem; font-weight: 700; white-space: nowrap; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
+    @media (min-width: 600px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 11px 12px; }
+    .kpi-label { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; font-weight: 700; }
+    .kpi-val { font-size: 1.18rem; font-weight: 800; margin-top: 3px; }
+    .kpi-sub { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+    .split-bar-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 11px 12px; margin-bottom: 14px; }
+    .split-labels { display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: 700; margin-bottom: 7px; gap: 8px; }
+    .bar-track { height: 8px; background: var(--surface-2); border-radius: 999px; overflow: hidden; display: flex; }
+    .bar-rental { background: var(--rental); transition: width 0.25s ease; }
+    .bar-const { background: var(--const); transition: width 0.25s ease; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 15px; margin-bottom: 14px; }
+    .card-title { font-size: 0.94rem; font-weight: 800; margin: 0 0 12px 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .seg-control { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .seg-btn { padding: 10px 8px; border-radius: 11px; border: 1px solid var(--border); background: var(--surface-2); color: var(--muted); font-weight: 700; font-size: 0.82rem; text-align: center; }
+    .seg-btn.active-rental { background: var(--rental-soft); border-color: var(--rental); color: #34d399; }
+    .seg-btn.active-const { background: var(--const-soft); border-color: var(--const); color: #60a5fa; }
+    .seg-btn.active-repair { background: var(--rental-soft); border-color: var(--rental); color: #34d399; }
+    .seg-btn.active-capex { background: var(--purple-soft); border-color: var(--purple); color: #d8b4fe; }
+    .form-grid { display: grid; grid-template-columns: 1fr; gap: 11px; }
+    @media (min-width: 560px) { .form-grid.two-col { grid-template-columns: 1fr 1fr; } }
+    .field label { display: flex; align-items: center; justify-content: space-between; font-size: 0.72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 5px; }
+    .field input, .field select, .field textarea { width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 11px 12px; font-size: 0.94rem; font-family: inherit; outline: none; }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); }
+    .inline-row { display: flex; gap: 8px; }
+    .inline-row select, .inline-row input { flex: 1; }
+    .btn-mini { background: var(--surface-2); border: 1px solid var(--border); color: var(--accent); border-radius: 10px; padding: 0 12px; font-weight: 800; font-size: 0.85rem; white-space: nowrap; }
+    .preset-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; scrollbar-width: none; }
+    .preset-strip::-webkit-scrollbar { display: none; }
+    .preset-chip { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); border-radius: 999px; padding: 6px 11px; font-size: 0.74rem; font-weight: 700; white-space: nowrap; flex-shrink: 0; }
+    .receipt-box { border: 1.5px dashed var(--border); border-radius: 12px; padding: 11px; background: rgba(8, 13, 24, 0.6); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .receipt-preview-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .receipt-thumb { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border); cursor: pointer; flex-shrink: 0; }
+    .btn-camera { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 9px 12px; font-size: 0.8rem; font-weight: 700; white-space: nowrap; }
+    .rate-pill { display: flex; align-items: center; justify-content: space-between; background: var(--accent-soft); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 10px; padding: 9px 12px; font-size: 0.82rem; margin-top: 8px; }
+    .rate-pill strong { color: var(--accent); font-size: 0.94rem; }
+    .btn-submit { width: 100%; margin-top: 14px; padding: 13px; border-radius: 12px; border: none; background: var(--accent); color: #0b1120; font-size: 0.96rem; font-weight: 800; }
+    .filter-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    @media (min-width: 600px) { .filter-row { grid-template-columns: 1.3fr 1fr 1fr 0.9fr; } }
+    .filter-row input, .filter-row select { background: var(--surface); border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 9px 10px; font-size: 0.82rem; }
+    .entry-list { display: flex; flex-direction: column; gap: 9px; }
+    .entry-item { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .entry-main { flex: 1; min-width: 0; }
+    .badges { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 5px; }
+    .badge { font-size: 0.66rem; font-weight: 800; padding: 2px 7px; border-radius: 6px; text-transform: uppercase; letter-spacing: 0.03em; }
+    .b-rental { background: var(--rental-soft); color: #34d399; }
+    .b-const { background: var(--const-soft); color: #60a5fa; }
+    .b-mile { background: var(--accent-soft); color: var(--accent); }
+    .b-capex { background: var(--purple-soft); color: #d8b4fe; }
+    .b-1099 { background: var(--danger-soft); color: #fca5a5; }
+    .b-prop { background: var(--surface-2); color: var(--text); }
+    .entry-title { font-weight: 700; font-size: 0.92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .entry-meta { font-size: 0.76rem; color: var(--muted); margin-top: 3px; }
+    .entry-actions { display: flex; gap: 6px; margin-top: 7px; flex-wrap: wrap; }
+    .chip-action { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); border-radius: 7px; padding: 4px 8px; font-size: 0.72rem; font-weight: 700; }
+    .chip-action.receipt { border-color: rgba(245, 158, 11, 0.45); color: var(--accent); }
+    .entry-right { text-align: right; flex-shrink: 0; }
+    .entry-amount { font-size: 1.02rem; font-weight: 800; }
+    .entry-sub { font-size: 0.71rem; color: var(--muted); margin-top: 2px; }
+    .btn-del { margin-top: 6px; background: transparent; border: 1px solid var(--border); color: var(--muted); border-radius: 7px; padding: 3px 8px; font-size: 0.7rem; }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(17, 24, 39, 0.97); backdrop-filter: blur(10px); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr); padding: 7px 6px calc(7px + env(safe-area-inset-bottom)); z-index: 35; }
+    .nav-btn { background: none; border: none; color: var(--muted); font-size: 0.7rem; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 0; }
+    .nav-btn.active { color: var(--accent); }
+    .nav-icon { font-size: 1.15rem; line-height: 1; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 50; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; width: 100%; max-width: 480px; max-height: 88vh; overflow-y: auto; padding: 16px; }
+    .prop-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 7px; font-size: 0.85rem; gap: 8px; }
+    .storage-meter { height: 8px; background: var(--bg); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; margin: 8px 0; }
+    .storage-fill { height: 100%; background: linear-gradient(90deg, var(--rental), var(--accent)); transition: width 0.3s ease; }
+    .code-box { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1.12rem; font-weight: 800; letter-spacing: 0.08em; color: var(--accent); background: var(--bg); border: 1px solid rgba(245, 158, 11, 0.45); border-radius: 10px; padding: 10px 12px; text-align: center; }
+    .toast { position: fixed; top: 68px; left: 50%; transform: translateX(-50%); background: #10b981; color: #052e16; font-weight: 800; font-size: 0.82rem; padding: 8px 16px; border-radius: 999px; box-shadow: 0 8px 24px rgba(0,0,0,0.45); z-index: 60; display: none; max-width: 92vw; text-align: center; }
+    .hidden { display: none !important; }
+    .empty-state { text-align: center; padding: 28px 14px; color: var(--muted); font-size: 0.86rem; background: var(--surface); border: 1px dashed var(--border); border-radius: 14px; }
+  </style>
+</head>
+<body>
 
+<header>
+  <div class="brand">
+    <div class="brand-badge" aria-hidden="true">
+      <svg viewBox="0 0 24 12"><polyline points="2 10 12 2 22 10"></polyline></svg>
+      <span>OHV</span>
+    </div>
+    <div class="brand-text">
+      <h1>OHVERTIME PROPERTIES LLC</h1>
+      <div class="brand-sub">
+        <span>Expense &amp; Tax Ledger</span>
+        <button type="button" class="sync-pill" id="header-sync-pill">
+          <span class="sync-dot"></span>
+          <span id="header-sync-label">Loading...</span>
+        </button>
+      </div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button type="button" class="btn-header" id="btn-top-sync">Sync</button>
+    <button type="button" class="btn-header" id="btn-top-zip">ZIP</button>
+    <button type="button" class="btn-header primary" id="btn-top-csv">CSV</button>
+  </div>
+</header>
+
+<div id="toast" class="toast">Saved</div>
+
+<div class="container">
+  <div id="script-warning" class="alert-banner">
+    <div><strong>Engine Check:</strong> Make sure <code>app.js</code> is saved in the same GitHub folder as <code>index.html</code>.</div>
+  </div>
+
+  <div id="alert-1099" class="alert-banner hidden">
+    <div><strong id="alert-1099-text"></strong></div>
+    <button type="button" class="alert-btn" id="btn-open-1099">View 1099s</button>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi"><div class="kpi-label">Total Expenses</div><div class="kpi-val" id="kpi-exp">$0.00</div><div class="kpi-sub" id="kpi-exp-count">0 entries</div></div>
+    <div class="kpi"><div class="kpi-label">Mileage Deduction</div><div class="kpi-val" style="color:var(--accent)" id="kpi-mile">$0.00</div><div class="kpi-sub" id="kpi-mile-sub">0.0 mi logged</div></div>
+    <div class="kpi"><div class="kpi-label">Sched E (Rentals)</div><div class="kpi-val" style="color:#34d399" id="kpi-rental">$0.00</div><div class="kpi-sub" id="kpi-capex-sub">$0 CapEx</div></div>
+    <div class="kpi"><div class="kpi-label">Sched C (Build)</div><div class="kpi-val" style="color:#60a5fa" id="kpi-const">$0.00</div><div class="kpi-sub" id="kpi-receipt-sub">0 receipts</div></div>
+  </div>
+
+  <div class="split-bar-wrap">
+    <div class="split-labels">
+      <span style="color:#34d399" id="split-rental-lbl">Rentals (Sched E): 0%</span>
+      <span style="color:#60a5fa" id="split-const-lbl">Construction (Sched C): 0%</span>
+    </div>
+    <div class="bar-track">
+      <div class="bar-rental" id="bar-rental" style="width:50%"></div>
+      <div class="bar-const" id="bar-const" style="width:50%"></div>
+    </div>
+  </div>
+
+  <section id="tab-ledger">
+    <div class="filter-row">
+      <input type="text" id="filter-search" placeholder="Search vendor, notes, route..." />
+      <select id="filter-prop"><option value="ALL">All Properties / Jobs</option></select>
+      <select id="filter-div">
+        <option value="ALL">All Divisions</option>
+        <option value="Rental">Rental (Sched E)</option>
+        <option value="Construction">Construction (Sched C)</option>
+      </select>
+      <select id="filter-month"><option value="ALL">All Months</option></select>
+    </div>
+    <div id="ledger-list" class="entry-list"></div>
+  </section>
+
+  <section id="tab-expense" class="hidden">
+    <div class="card">
+      <div class="card-title"><span>Log Business Expense</span><span style="font-size:0.72rem;color:var(--muted)">Receipt Vault + IRS Tag</span></div>
+      <div class="seg-control">
+        <button type="button" id="exp-div-rental" class="seg-btn active-rental">Rental (Sched E)</button>
+        <button type="button" id="exp-div-const" class="seg-btn">Construction (Sched C)</button>
+      </div>
+      <form id="expense-form">
+        <div class="form-grid two-col">
+          <div class="field"><label>Date</label><input type="date" id="exp-date" required /></div>
+          <div class="field"><label>Amount ($)</label><input type="number" id="exp-amount" step="0.01" min="0.01" inputmode="decimal" placeholder="0.00" required /></div>
+        </div>
+        <div class="form-grid" style="margin-top:11px;">
+          <div class="field">
+            <label>Property / Construction Job</label>
+            <div class="inline-row">
+              <select id="exp-prop" required></select>
+              <button type="button" class="btn-mini" id="btn-exp-add-prop">+ Add</button>
+            </div>
+          </div>
+          <div class="field">
+            <label><span>Vendor / Payee (Auto-Saved)</span><span id="vendor-1099-hint" style="color:var(--accent);text-transform:none;"></span></label>
+            <div class="inline-row">
+              <select id="exp-vendor-select" style="max-width:44%;"><option value="">Saved vendors...</option></select>
+              <input type="text" id="exp-vendor" placeholder="e.g. Lowe's, Home Depot, Sub" required />
+            </div>
+          </div>
+        </div>
+        <div class="form-grid two-col" style="margin-top:11px;">
+          <div class="field">
+            <label>Tax Category</label>
+            <select id="exp-cat">
+              <option value="Materials & Supplies">Materials &amp; Supplies</option>
+              <option value="Repairs & Maintenance">Repairs &amp; Maintenance</option>
+              <option value="Subcontractors / Labor">Subcontractors / Labor (1099)</option>
+              <option value="Tools & Equipment">Tools &amp; Equipment</option>
+              <option value="Utilities">Utilities</option>
+              <option value="Insurance">Insurance</option>
+              <option value="Permits, Legal & Fees">Permits, Legal &amp; Fees</option>
+              <option value="Property Tax / Mortgage Int.">Property Tax / Mortgage Int.</option>
+              <option value="Advertising / Tenant Screening">Advertising / Tenant Screening</option>
+              <option value="Fuel / Vehicle">Fuel / Vehicle (Actual)</option>
+              <option value="Other Business Expense">Other Business Expense</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Payment Method</label>
+            <select id="exp-pay">
+              <option value="LLC Debit / Checking">LLC Debit / Checking</option>
+              <option value="Business Credit Card">Business Credit Card</option>
+              <option value="Cash">Cash</option>
+              <option value="Check / ACH / Zelle">Check / ACH / Zelle</option>
+            </select>
+          </div>
+        </div>
+        <div id="sched-e-tax-wrap" style="margin-top:11px;">
+          <div class="field">
+            <label>Schedule E Tax Treatment</label>
+            <div class="seg-control" style="margin-bottom:0;">
+              <button type="button" id="tax-repair-btn" class="seg-btn active-repair">Repair (Deduct Now)</button>
+              <button type="button" id="tax-capex-btn" class="seg-btn">Improvement (27.5-Yr)</button>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:10px;display:flex;align-items:center;gap:8px;font-size:0.8rem;color:var(--muted);">
+          <input type="checkbox" id="exp-is-1099" style="width:17px;height:17px;accent-color:var(--accent);" />
+          <label for="exp-is-1099" style="cursor:pointer;">Count toward Contractor 1099-NEC ($600 IRS threshold)</label>
+        </div>
+        <div class="field" style="margin-top:11px;">
+          <label><span>Receipt Photo (IndexedDB Vault)</span><span id="receipt-size-lbl" style="color:var(--muted);text-transform:none;">Auto-compressed JPEG</span></label>
+          <div class="receipt-box">
+            <div class="receipt-preview-wrap">
+              <img id="exp-receipt-thumb" class="receipt-thumb hidden" alt="Receipt preview" />
+              <div style="min-width:0;">
+                <div id="receipt-status-text" style="font-size:0.82rem;font-weight:700;">No receipt attached</div>
+                <div style="font-size:0.71rem;color:var(--muted);">Snaps &amp; shrinks to ~95 KB</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;flex-shrink:0;">
+              <input type="file" id="exp-receipt-input" accept="image/*" capture="environment" class="hidden" />
+              <button type="button" class="btn-camera" id="btn-snap-receipt">Snap / Attach</button>
+              <button type="button" id="btn-clear-receipt" class="btn-del hidden" style="margin-top:0;padding:8px 9px;">&#10005;</button>
+            </div>
+          </div>
+        </div>
+        <div class="field" style="margin-top:11px;"><label>Description / Job Notes</label><input type="text" id="exp-notes" placeholder="e.g. Bathroom sink drain, PEX fittings, drywall mud" /></div>
+        <button type="submit" class="btn-submit">Save Expense</button>
+      </form>
+    </div>
+  </section>
+
+  <section id="tab-mileage" class="hidden">
+    <div class="card">
+      <div class="card-title"><span>Log Business Mileage</span><span style="font-size:0.72rem;color:var(--accent)">2026 IRS Standard Rate</span></div>
+      <div class="field" style="margin-bottom:6px;">
+        <label><span>1-Tap Saved Trips</span><span style="color:var(--muted);text-transform:none;">Tap to auto-fill</span></label>
+        <div id="route-preset-strip" class="preset-strip"></div>
+      </div>
+      <div class="seg-control">
+        <button type="button" id="mile-div-rental" class="seg-btn active-rental">Rental (Sched E)</button>
+        <button type="button" id="mile-div-const" class="seg-btn">Construction (Sched C)</button>
+      </div>
+      <form id="mileage-form">
+        <div class="form-grid two-col">
+          <div class="field"><label>Date</label><input type="date" id="mile-date" required /></div>
+          <div class="field"><label>Property / Construction Job</label><select id="mile-prop" required></select></div>
+        </div>
+        <div class="form-grid two-col" style="margin-top:11px;">
+          <div class="field"><label>From (Origin)</label><input type="text" id="mile-from" placeholder="e.g. Shadyside, OH" required /></div>
+          <div class="field"><label>To (Destination)</label><input type="text" id="mile-to" placeholder="e.g. 102 Church St, Bethesda" required /></div>
+        </div>
+        <div class="form-grid two-col" style="margin-top:11px;">
+          <div class="field"><label>Odometer Start (Optional)</label><input type="number" id="mile-odo-start" step="0.1" inputmode="decimal" placeholder="e.g. 84210.5" /></div>
+          <div class="field"><label>Odometer End (Optional)</label><input type="number" id="mile-odo-end" step="0.1" inputmode="decimal" placeholder="e.g. 84244.0" /></div>
+        </div>
+        <div class="form-grid two-col" style="margin-top:11px;">
+          <div class="field"><label>Total Business Miles</label><input type="number" id="mile-dist" step="0.1" min="0.1" inputmode="decimal" placeholder="0.0" required /></div>
+          <div class="field"><label>IRS Rate ($ / mi)</label><input type="number" id="mile-rate" step="0.001" min="0.01" inputmode="decimal" value="0.725" required /></div>
+        </div>
+        <div class="rate-pill">
+          <span id="mile-rate-note">2026 IRS Rate ($0.725/mi Jan–Jun, $0.760/mi Jul–Dec)</span>
+          <strong id="mile-deduction-preview">$0.00</strong>
+        </div>
+        <div class="field" style="margin-top:11px;"><label>Business Purpose</label><input type="text" id="mile-purpose" placeholder="e.g. Plumbing repair, material pickup, tenant inspection" required /></div>
+        <div style="display:flex;gap:8px;margin-top:11px;"><button type="button" class="btn-header" id="btn-save-route-preset" style="flex:1;justify-content:center;padding:11px;">+ Save Route Preset</button></div>
+        <button type="submit" class="btn-submit">Save Mileage Trip</button>
+      </form>
+    </div>
+  </section>
+
+  <section id="tab-manage" class="hidden">
+    <div class="card">
+      <div class="card-title"><span>Properties &amp; Active Jobs</span><span style="font-size:0.72rem;color:var(--muted)" id="prop-count-lbl">0 saved</span></div>
+      <div class="inline-row" style="margin-bottom:10px;">
+        <input type="text" id="new-prop-name" placeholder="e.g. 214 Main St, Shadyside, OH" style="background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:10px 12px;font-size:0.9rem;" />
+        <button type="button" class="btn-header primary" id="btn-add-prop">Add</button>
+      </div>
+      <div id="prop-list"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>Saved Mileage Route Presets</span><span style="font-size:0.72rem;color:var(--muted)" id="route-count-lbl">0 saved</span></div>
+      <div id="route-manage-list"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>Saved Vendors &amp; Subcontractors</span><span style="font-size:0.72rem;color:var(--muted)" id="vendor-count-lbl">0 saved</span></div>
+      <div class="inline-row" style="margin-bottom:10px;">
+        <input type="text" id="new-vendor-name" placeholder="Add vendor or subcontractor..." style="background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:10px 12px;font-size:0.9rem;" />
+        <button type="button" class="btn-header primary" id="btn-add-vendor">Add</button>
+      </div>
+      <div id="vendor-list"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>Tax Packets, 1099s &amp; Backup</span><span style="font-size:0.72rem;color:var(--muted)">CPA Ready</span></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn-header primary" id="btn-mng-csv">Export Tax CSV</button>
+        <button type="button" class="btn-header" id="btn-mng-zip">Download Receipt ZIP</button>
+        <button type="button" class="btn-header" id="btn-mng-print">Printable Receipt Packet</button>
+        <button type="button" class="btn-header" id="btn-mng-1099">1099-NEC Tracker</button>
+        <button type="button" class="btn-header" id="btn-mng-sync">IndexedDB &amp; Cloud Sync</button>
+        <button type="button" class="btn-header" id="btn-mng-json">Backup JSON</button>
+        <label class="btn-header" style="cursor:pointer;">Restore JSON<input type="file" id="input-import-json" accept=".json" class="hidden" /></label>
+      </div>
+      <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);display:flex;align-items:center;gap:10px;">
+        <img id="icon-preview-img" alt="OHV App Icon" style="width:44px;height:44px;border-radius:10px;border:1px solid var(--border);" />
+        <div style="font-size:0.74rem;color:var(--muted);"><strong style="color:var(--text);">OHV Home-Screen Icon Ready</strong><br />Tap Share / Menu &rarr; <em>Add to Home Screen</em> to install.</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<nav class="bottom-nav">
+  <button type="button" class="nav-btn active" id="nav-ledger"><span class="nav-icon">&#128203;</span><span>Ledger</span></button>
+  <button type="button" class="nav-btn" id="nav-expense"><span class="nav-icon">&#128247;</span><span>+ Expense</span></button>
+  <button type="button" class="nav-btn" id="nav-mileage"><span class="nav-icon">&#128663;</span><span>+ Mileage</span></button>
+  <button type="button" class="nav-btn" id="nav-manage"><span class="nav-icon">&#9881;&#65039;</span><span>Manage</span></button>
+</nav>
+
+<div id="sync-modal" class="modal-backdrop">
+  <div class="modal">
+    <div class="card-title"><span>Device Storage &amp; Cloud Sync</span><button type="button" class="btn-del" id="btn-close-sync" style="margin-top:0">Close</button></div>
+    <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;font-weight:700;">
+        <span id="idb-engine-label">IndexedDB Vault Active</span>
+        <span id="idb-persist-badge" style="color:#34d399;">Checking lock...</span>
+      </div>
+      <div class="storage-meter"><div id="idb-meter-fill" class="storage-fill" style="width:4%"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:0.72rem;color:var(--muted);"><span id="idb-used-text">Used: 0 KB</span><span id="idb-quota-text">Available: Checking...</span></div>
+      <div style="font-size:0.72rem;color:var(--muted);margin-top:6px;" id="idb-counts-text">0 entries &bull; 0 receipt photos stored locally</div>
+    </div>
+    <div style="font-size:0.82rem;font-weight:800;margin-bottom:6px;">Multi-Device Company Sync Code</div>
+    <p style="font-size:0.75rem;color:var(--muted);margin:0 0 10px 0;">Link your phone, tablet, or computer using a Company Sync Code.</p>
+    <div id="sync-active-box" class="hidden" style="margin-bottom:12px;">
+      <div class="code-box" id="active-sync-code-display">OHV-2026-XXXX</div>
+      <div style="font-size:0.72rem;color:var(--muted);text-align:center;margin-top:5px;" id="sync-last-status">Connected</div>
+      <div style="display:flex;gap:8px;margin-top:10px;">
+        <button type="button" class="btn-header primary" id="btn-sync-now" style="flex:1;justify-content:center;">Sync Now</button>
+        <button type="button" class="btn-header" id="btn-copy-sync" style="flex:1;justify-content:center;">Copy Code</button>
+        <button type="button" class="btn-del" id="btn-disconnect-sync" style="margin-top:0;padding:7px 10px;">Unlink</button>
+      </div>
+    </div>
+    <div id="sync-setup-box">
+      <button type="button" class="btn-submit" id="btn-create-sync" style="margin-top:0;margin-bottom:10px;">Generate New Company Sync Code</button>
+      <div style="text-align:center;font-size:0.72rem;color:var(--muted);margin-bottom:8px;">&mdash; OR ENTER AN EXISTING CODE &mdash;</div>
+      <div class="inline-row">
+        <input type="text" id="join-sync-input" placeholder="e.g. OHV-2026-A7K9" style="background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:10px 12px;font-size:0.9rem;text-transform:uppercase;font-family:monospace;" />
+        <button type="button" class="btn-header primary" id="btn-join-sync">Connect</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="receipt-modal" class="modal-backdrop">
+  <div class="modal" style="max-width:540px;">
+    <div class="card-title"><span id="receipt-modal-title">Receipt Photo</span><button type="button" class="btn-del" id="btn-close-receipt" style="margin-top:0">Close</button></div>
+    <img id="receipt-modal-img" alt="Receipt full view" style="width:100%;border-radius:10px;border:1px solid var(--border);display:block;" />
+    <div style="display:flex;gap:8px;margin-top:10px;"><button type="button" class="btn-header primary" id="btn-download-receipt" style="flex:1;justify-content:center;">Save Image</button></div>
+  </div>
+</div>
+
+<div id="modal-1099" class="modal-backdrop">
+  <div class="modal">
+    <div class="card-title"><span>1099-NEC Subcontractor Tracker</span><button type="button" class="btn-del" id="btn-close-1099" style="margin-top:0">Close</button></div>
+    <p style="font-size:0.78rem;color:var(--muted);margin-top:0;">IRS rules require issuing a <strong>1099-NEC</strong> to any non-incorporated subcontractor paid <strong>$600.00 or more</strong> in a calendar year.</p>
+    <div id="list-1099"></div>
+  </div>
+</div>
+
+<div id="edit-modal" class="modal-backdrop">
+  <div class="modal">
+    <div class="card-title"><span>Edit Entry</span><button type="button" class="btn-del" id="btn-close-edit" style="margin-top:0">Close</button></div>
+    <form id="edit-form">
+      <input type="hidden" id="edit-id" />
+      <div class="form-grid two-col">
+        <div class="field"><label>Date</label><input type="date" id="edit-date" required /></div>
+        <div class="field"><label>Division</label><select id="edit-div"><option value="Rental">Rental (Sched E)</option><option value="Construction">Construction (Sched C)</option></select></div>
+      </div>
+      <div class="field" style="margin-top:10px;"><label>Property / Construction Job</label><select id="edit-prop" required></select></div>
+      <div id="edit-expense-fields">
+        <div class="form-grid two-col" style="margin-top:10px;">
+          <div class="field"><label>Amount ($)</label><input type="number" id="edit-amount" step="0.01" min="0.01" inputmode="decimal" /></div>
+          <div class="field"><label>Vendor / Payee</label><input type="text" id="edit-vendor" /></div>
+        </div>
+        <div class="form-grid two-col" style="margin-top:10px;">
+          <div class="field">
+            <label>Category</label>
+            <select id="edit-cat">
+              <option value="Materials & Supplies">Materials &amp; Supplies</option>
+              <option value="Repairs & Maintenance">Repairs &amp; Maintenance</option>
+              <option value="Subcontractors / Labor">Subcontractors / Labor (1099)</option>
+              <option value="Tools & Equipment">Tools &amp; Equipment</option>
+              <option value="Utilities">Utilities</option>
+              <option value="Insurance">Insurance</option>
+              <option value="Permits, Legal & Fees">Permits, Legal &amp; Fees</option>
+              <option value="Property Tax / Mortgage Int.">Property Tax / Mortgage Int.</option>
+              <option value="Advertising / Tenant Screening">Advertising / Tenant Screening</option>
+              <option value="Fuel / Vehicle">Fuel / Vehicle (Actual)</option>
+              <option value="Other Business Expense">Other Business Expense</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Sched E Treatment</label>
+            <select id="edit-tax-treatment"><option value="Repair">Repair (Deduct Now)</option><option value="Capital Improvement">Capital Improvement (27.5-Yr)</option></select>
+          </div>
+        </div>
+        <div style="margin-top:9px;display:flex;align-items:center;gap:8px;font-size:0.78rem;color:var(--muted);">
+          <input type="checkbox" id="edit-is-1099" style="width:16px;height:16px;accent-color:var(--accent);" />
+          <label for="edit-is-1099" style="cursor:pointer;">Count toward 1099-NEC ($600 threshold)</label>
+        </div>
+      </div>
+      <div id="edit-mileage-fields" class="hidden">
+        <div class="form-grid two-col" style="margin-top:10px;">
+          <div class="field"><label>From</label><input type="text" id="edit-from" /></div>
+          <div class="field"><label>To</label><input type="text" id="edit-to" /></div>
+        </div>
+        <div class="form-grid two-col" style="margin-top:10px;">
+          <div class="field"><label>Miles</label><input type="number" id="edit-miles" step="0.1" min="0.1" inputmode="decimal" /></div>
+          <div class="field"><label>IRS Rate ($/mi)</label><input type="number" id="edit-rate" step="0.001" min="0.01" inputmode="decimal" /></div>
+        </div>
+      </div>
+      <div class="field" style="margin-top:10px;"><label>Notes / Business Purpose</label><input type="text" id="edit-notes" /></div>
+      <button type="submit" class="btn-submit">Update Entry</button>
+    </form>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
