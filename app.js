@@ -548,11 +548,16 @@
     if (navigator.storage && navigator.storage.persist) { try { await navigator.storage.persist(); } catch (e) {} }
     var p = await OHV.getMeta('properties'), v = await OHV.getMeta('vendors'), r = await OHV.getMeta('routes'), e = await OHV.getAllEntries();
     properties = Array.isArray(p) && p.length ? p : DEFAULT_PROPS.slice();
-       try {
+           try {
       var sharedProps = JSON.parse(OHV.safeStorage.get('ohvertime_shared_properties_v1') || '[]');
+      var added = false;
       sharedProps.forEach(function (addr) {
-        if (addr && !properties.includes(addr)) properties.push(addr);
+        if (addr && !properties.includes(addr)) {
+          properties.push(addr);
+          added = true;
+        }
       });
+      if (added) await OHV.setMeta('properties', properties);
     } catch (err) {}
     vendors = Array.isArray(v) && v.length ? v : DEFAULT_VENDORS.slice();
     routes = Array.isArray(r) && r.length ? r : DEFAULT_ROUTES.slice();
