@@ -676,4 +676,2122 @@
       <div class="kpi-val" style="color:var(--accent)" id="kpi-mile">$0.00</div>
       <div class="kpi-sub" id="kpi-mile-sub">0.0 mi logged</div>
     </div>
-    <div
+    <div class="kpi">
+      <div class="kpi-label">Sched E (Rentals)</div>
+      <div class="kpi-val" style="color:#34d399" id="kpi-rental">$0.00</div>
+      <div class="kpi-sub" id="kpi-capex-sub">$0 CapEx</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Sched C (Build)</div>
+      <div class="kpi-val" style="color:#60a5fa" id="kpi-const">$0.00</div>
+      <div class="kpi-sub" id="kpi-receipt-sub">0 receipts</div>
+    </div>
+  </div>
+
+  <!-- DIVISION SPLIT BAR -->
+  <div class="split-bar-wrap">
+    <div class="split-labels">
+      <span style="color:#34d399" id="split-rental-lbl">Rentals (Sched E): 0%</span>
+      <span style="color:#60a5fa" id="split-const-lbl">Construction (Sched C): 0%</span>
+    </div>
+    <div class="bar-track">
+      <div class="bar-rental" id="bar-rental" style="width:50%"></div>
+      <div class="bar-const" id="bar-const" style="width:50%"></div>
+    </div>
+  </div>
+
+  <!-- TAB 1: LEDGER VIEW -->
+  <section id="tab-ledger">
+    <div class="filter-row">
+      <input type="text" id="filter-search" placeholder="Search vendor, notes, route..." />
+      <select id="filter-prop">
+        <option value="ALL">All Properties / Jobs</option>
+      </select>
+      <select id="filter-div">
+        <option value="ALL">All Divisions</option>
+        <option value="Rental">Rental (Sched E)</option>
+        <option value="Construction">Construction (Sched C)</option>
+      </select>
+      <select id="filter-month">
+        <option value="ALL">All Months</option>
+      </select>
+    </div>
+
+    <div id="ledger-list" class="entry-list"></div>
+  </section>
+
+  <!-- TAB 2: ADD EXPENSE -->
+  <section id="tab-expense" class="hidden">
+    <div class="card">
+      <div class="card-title">
+        <span>Log Business Expense</span>
+        <span style="font-size:0.72rem;color:var(--muted)">Receipt Vault + IRS Tag</span>
+      </div>
+
+      <div class="seg-control">
+        <button type="button" id="exp-div-rental" class="seg-btn active-rental">Rental (Sched E)</button>
+        <button type="button" id="exp-div-const" class="seg-btn">Construction (Sched C)</button>
+      </div>
+
+      <form id="expense-form">
+        <div class="form-grid two-col">
+          <div class="field">
+            <label>Date</label>
+            <input type="date" id="exp-date" required />
+          </div>
+          <div class="field">
+            <label>Amount ($)</label>
+            <input type="number" id="exp-amount" step="0.01" min="0.01" inputmode="decimal" placeholder="0.00" required />
+          </div>
+        </div>
+
+        <div class="form-grid" style="margin-top:11px;">
+          <div class="field">
+            <label>Property / Construction Job</label>
+            <div class="inline-row">
+              <select id="exp-prop" required></select>
+              <button type="button" class="btn-mini" id="btn-exp-add-prop">+ Add</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>
+              <span>Vendor / Payee (Auto-Saved)</span>
+              <span id="vendor-1099-hint" style="color:var(--accent);text-transform:none;"></span>
+            </label>
+            <div class="inline-row">
+              <select id="exp-vendor-select" style="max-width:44%;">
+                <option value="">Saved vendors...</option>
+              </select>
+              <input type="text" id="exp-vendor" placeholder="e.g. Lowe's, Home Depot, Sub" required />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-grid two-col" style="margin-top:11px;">
+          <div class="field">
+            <label>Tax Category</label>
+            <select id="exp-cat">
+              <option value="Materials & Supplies">Materials &amp; Supplies</option>
+              <option value="Repairs & Maintenance">Repairs &amp; Maintenance</option>
+              <option value="Subcontractors / Labor">Subcontractors / Labor (1099)</option>
+              <option value="Tools & Equipment">Tools &amp; Equipment</option>
+              <option value="Utilities">Utilities</option>
+              <option value="Insurance">Insurance</option>
+              <option value="Permits, Legal & Fees">Permits, Legal &amp; Fees</option>
+              <option value="Property Tax / Mortgage Int.">Property Tax / Mortgage Int.</option>
+              <option value="Advertising / Tenant Screening">Advertising / Tenant Screening</option>
+              <option value="Fuel / Vehicle">Fuel / Vehicle (Actual)</option>
+              <option value="Other Business Expense">Other Business Expense</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Payment Method</label>
+            <select id="exp-pay">
+              <option value="LLC Debit / Checking">LLC Debit / Checking</option>
+              <option value="Business Credit Card">Business Credit Card</option>
+              <option value="Cash">Cash</option>
+              <option value="Check / ACH / Zelle">Check / ACH / Zelle</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- SCHEDULE E TAX TREATMENT (REPAIR VS CAPEX) -->
+        <div id="sched-e-tax-wrap" style="margin-top:11px;">
+          <div class="field">
+            <label>Schedule E Tax Treatment</label>
+            <div class="seg-control" style="margin-bottom:0;">
+              <button type="button" id="tax-repair-btn" class="seg-btn active-repair">Repair (Deduct Now)</button>
+              <button type="button" id="tax-capex-btn" class="seg-btn">Improvement (27.5-Yr)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 1099-NEC TRACKING CHECKBOX -->
+        <div style="margin-top:10px;display:flex;align-items:center;gap:8px;font-size:0.8rem;color:var(--muted);">
+          <input type="checkbox" id="exp-is-1099" style="width:17px;height:17px;accent-color:var(--accent);" />
+          <label for="exp-is-1099" style="cursor:pointer;">Count toward Contractor 1099-NEC ($600 IRS threshold)</label>
+        </div>
+
+        <!-- RECEIPT PHOTO CAPTURE -->
+        <div class="field" style="margin-top:11px;">
+          <label>
+            <span>Receipt Photo (IndexedDB Vault)</span>
+            <span id="receipt-size-lbl" style="color:var(--muted);text-transform:none;">Auto-compressed JPEG</span>
+          </label>
+          <div class="receipt-box">
+            <div class="receipt-preview-wrap">
+              <img id="exp-receipt-thumb" class="receipt-thumb hidden" alt="Receipt preview" />
+              <div style="min-width:0;">
+                <div id="receipt-status-text" style="font-size:0.82rem;font-weight:700;">No receipt attached</div>
+                <div style="font-size:0.71rem;color:var(--muted);">Snaps &amp; shrinks to ~95 KB</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;flex-shrink:0;">
+              <input type="file" id="exp-receipt-input" accept="image/*" capture="environment" class="hidden" />
+              <button type="button" class="btn-camera" id="btn-snap-receipt">Snap / Attach</button>
+              <button type="button" id="btn-clear-receipt" class="btn-del hidden" style="margin-top:0;padding:8px 9px;">&#10005;</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field" style="margin-top:11px;">
+          <label>Description / Job Notes</label>
+          <input type="text" id="exp-notes" placeholder="e.g. Bathroom sink drain, PEX fittings, drywall mud" />
+        </div>
+
+        <button type="submit" class="btn-submit">Save Expense</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- TAB 3: LOG MILEAGE -->
+  <section id="tab-mileage" class="hidden">
+    <div class="card">
+      <div class="card-title">
+        <span>Log Business Mileage</span>
+        <span style="font-size:0.72rem;color:var(--accent)">2026 IRS Standard Rate</span>
+      </div>
+
+      <div class="field" style="margin-bottom:6px;">
+        <label>
+          <span>1-Tap Saved Trips</span>
+          <span style="color:var(--muted);text-transform:none;">Tap to auto-fill</span>
+        </label>
+        <div id="route-preset-strip" class="preset-strip"></div>
+      </div>
+
+      <div class="seg-control">
+        <button type="button" id="mile-div-rental" class="seg-btn active-rental">Rental (Sched E)</button>
+        <button type="button" id="mile-div-const" class="seg-btn">Construction (Sched C)</button>
+      </div>
+
+      <form id="mileage-form">
+        <div class="form-grid two-col">
+          <div class="field">
+            <label>Date</label>
+            <input type="date" id="mile-date" required />
+          </div>
+          <div class="field">
+            <label>Property / Construction Job</label>
+            <select id="mile-prop" required></select>
+          </div>
+        </div>
+
+        <div class="form-grid two-col" style="margin-top:11px;">
+          <div class="field">
+            <label>From (Origin)</label>
+            <input type="text" id="mile-from" placeholder="e.g. Shadyside, OH" required />
+          </div>
+          <div class="field">
+            <label>To (Destination)</label>
+            <input type="text" id="mile-to" placeholder="e.g. 102 Church St, Bethesda" required />
+          </div>
+        </div>
+
+        <div class="form-grid two-col" style="margin-top:11px;">
+          <div class="field">
+            <label>Odometer Start (Optional)</label>
+            <input type="number" id="mile-odo-start" step="0.1" inputmode="decimal" placeholder="e.g. 84210.5" />
+          </div>
+          <div class="field">
+            <label>Odometer End (Optional)</label>
+            <input type="number" id="mile-odo-end" step="0.1" inputmode="decimal" placeholder="e.g. 84244.0" />
+          </div>
+        </div>
+
+        <div class="form-grid two-col" style="margin-top:11px;">
+          <div class="field">
+            <label>Total Business Miles</label>
+            <input type="number" id="mile-dist" step="0.1" min="0.1" inputmode="decimal" placeholder="0.0" required />
+          </div>
+          <div class="field">
+            <label>IRS Rate ($ / mi)</label>
+            <input type="number" id="mile-rate" step="0.001" min="0.01" inputmode="decimal" value="0.725" required />
+          </div>
+        </div>
+
+        <div class="rate-pill">
+          <span id="mile-rate-note">2026 IRS Rate ($0.725/mi Jan–Jun, $0.760/mi Jul–Dec)</span>
+          <strong id="mile-deduction-preview">$0.00</strong>
+        </div>
+
+        <div class="field" style="margin-top:11px;">
+          <label>Business Purpose</label>
+          <input type="text" id="mile-purpose" placeholder="e.g. Plumbing repair, material pickup, tenant inspection" required />
+        </div>
+
+        <div style="display:flex;gap:8px;margin-top:11px;">
+          <button type="button" class="btn-header" id="btn-save-route-preset" style="flex:1;justify-content:center;padding:11px;">+ Save Route Preset</button>
+        </div>
+
+        <button type="submit" class="btn-submit">Save Mileage Trip</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- TAB 4: MANAGE PROPERTIES, VENDORS, ROUTES & BACKUP -->
+  <section id="tab-manage" class="hidden">
+    <div class="card">
+      <div class="card-title">
+        <span>Properties &amp; Active Jobs</span>
+        <span style="font-size:0.72rem;color:var(--muted)" id="prop-count-lbl">0 saved</span>
+      </div>
+      <div class="inline-row" style="margin-bottom:10px;">
+        <input type="text" id="new-prop-name" placeholder="e.g. 214 Main St, Shadyside, OH" style="background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:10px 12px;font-size:0.9rem;" />
+        <button type="button" class="btn-header primary" id="btn-add-prop">Add</button>
+      </div>
+      <div id="prop-list"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Saved Mileage Route Presets</span>
+        <span style="font-size:0.72rem;color:var(--muted)" id="route-count-lbl">0 saved</span>
+      </div>
+      <div id="route-manage-list"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Saved Vendors &amp; Subcontractors</span>
+        <span style="font-size:0.72rem;color:var(--muted)" id="vendor-count-lbl">0 saved</span>
+      </div>
+      <div class="inline-row" style="margin-bottom:10px;">
+        <input type="text" id="new-vendor-name" placeholder="Add vendor or subcontractor..." style="background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:10px 12px;font-size:0.9rem;" />
+        <button type="button" class="btn-header primary" id="btn-add-vendor">Add</button>
+      </div>
+      <div id="vendor-list"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Tax Packets, 1099s &amp; Backup</span>
+        <span style="font-size:0.72rem;color:var(--muted)">CPA Ready</span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn-header primary" id="btn-mng-csv">Export Tax CSV</button>
+        <button type="button" class="btn-header" id="btn-mng-zip">Download Receipt ZIP</button>
+        <button type="button" class="btn-header" id="btn-mng-print">Printable Receipt Packet</button>
+        <button type="button" class="btn-header" id="btn-mng-1099">1099-NEC Tracker</button>
+        <button type="button" class="btn-header" id="btn-mng-sync">IndexedDB &amp; Cloud Sync</button>
+        <button type="button" class="btn-header" id="btn-mng-json">Backup JSON</button>
+        <label class="btn-header" style="cursor:pointer;">
+          Restore JSON
+          <input type="file" id="input-import-json" accept=".json" class="hidden" />
+        </label>
+      </div>
+      <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);display:flex;align-items:center;gap:10px;">
+        <img id="icon-preview-img" alt="OHV App Icon" style="width:44px;height:44px;border-radius:10px;border:1px solid var(--border);" />
+        <div style="font-size:0.74rem;color:var(--muted);">
+          <strong style="color:var(--text);">OHV Home-Screen Icon Ready</strong><br />
+          Tap your browser's Share / Menu &rarr; <em>Add to Home Screen</em> to install with this icon.
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- BOTTOM NAVIGATION -->
+<nav class="bottom-nav">
+  <button type="button" class="nav-btn active" id="nav-ledger">
+    <span class="nav-icon">&#128203;</span>
+    <span>Ledger</span>
+  </button>
+  <button type="button" class="nav-btn" id="nav-expense">
+    <span class="nav-icon">&#128247;</span>
+    <span>+ Expense</span>
+  </button>
+  <button type="button" class="nav-btn" id="nav-mileage">
+    <span class="nav-icon">&#128663;</span>
+    <span>+ Mileage</span>
+  </button>
+  <button type="button" class="nav-btn" id="nav-manage">
+    <span class="nav-icon">&#9881;&#65039;</span>
+    <span>Manage</span>
+  </button>
+</nav>
+
+<!-- STORAGE & CLOUD SYNC MODAL -->
+<div id="sync-modal" class="modal-backdrop">
+  <div class="modal">
+    <div class="card-title">
+      <span>Device Storage &amp; Cloud Sync</span>
+      <button type="button" class="btn-del" id="btn-close-sync" style="margin-top:0">Close</button>
+    </div>
+
+    <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;font-weight:700;">
+        <span id="idb-engine-label">IndexedDB Vault Active</span>
+        <span id="idb-persist-badge" style="color:#34d399;">Checking lock...</span>
+      </div>
+      <div class="storage-meter">
+        <div id="idb-meter-fill" class="storage-fill" style="width:4%"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:0.72rem;color:var(--muted);">
+        <span id="idb-used-text">Used: 0 KB</span>
+        <span id="idb-quota-text">Available: Checking...</span>
+      </div>
+      <div style="font-size:0.72rem;color:var(--muted);margin-top:6px;" id="idb-counts-text">0 entries &bull; 0 receipt photos stored locally</div>
+    </div>
+
+    <div style="font-size:0.82rem;font-weight:800;margin-bottom:6px;">Multi-Device Company Sync Code</div>
+    <p style="font-size:0.75rem;color:var(--muted);margin:0 0 10px 0;">
+      Link your phone, tablet, or computer using a Company Sync Code. Works offline-first and syncs entries &amp; receipt photos automatically when connected.
+    </p>
+
+    <div id="sync-active-box" class="hidden" style="margin-bottom:12px;">
+      <div class="code-box" id="active-sync-code-display">OHV-2026-XXXX</div>
+      <div style="font-size:0.72rem;color:var(--muted);text-align:center;margin-top:5px;" id="sync-last-status">Connected</div>
+      <div style="display:flex;gap:8px;margin-top:10px;">
+        <button type="button" class="btn-header primary" id="btn-sync-now" style="flex:1;justify-content:center;">Sync Now</button>
+        <button type="button" class="btn-header" id="btn-copy-sync" style="flex:1;justify-content:center;">Copy Code</button>
+        <button type="button" class="btn-del" id="btn-disconnect-sync" style="margin-top:0;padding:7px 10px;">Unlink</button>
+      </div>
+    </div>
+
+    <div id="sync-setup-box">
+      <button type="button" class="btn-submit" id="btn-create-sync" style="margin-top:0;margin-bottom:10px;">Generate New Company Sync Code</button>
+      <div style="text-align:center;font-size:0.72rem;color:var(--muted);margin-bottom:8px;">&mdash; OR ENTER AN EXISTING CODE &mdash;</div>
+      <div class="inline-row">
+        <input type="text" id="join-sync-input" placeholder="e.g. OHV-2026-A7K9" style="background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:10px 12px;font-size:0.9rem;text-transform:uppercase;font-family:monospace;" />
+        <button type="button" class="btn-header primary" id="btn-join-sync">Connect</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RECEIPT VIEWER MODAL -->
+<div id="receipt-modal" class="modal-backdrop">
+  <div class="modal" style="max-width:540px;">
+    <div class="card-title">
+      <span id="receipt-modal-title">Receipt Photo</span>
+      <button type="button" class="btn-del" id="btn-close-receipt" style="margin-top:0">Close</button>
+    </div>
+    <img id="receipt-modal-img" alt="Receipt full view" style="width:100%;border-radius:10px;border:1px solid var(--border);display:block;" />
+    <div style="display:flex;gap:8px;margin-top:10px;">
+      <button type="button" class="btn-header primary" id="btn-download-receipt" style="flex:1;justify-content:center;">Save Image</button>
+    </div>
+  </div>
+</div>
+
+<!-- 1099-NEC TRACKER MODAL -->
+<div id="modal-1099" class="modal-backdrop">
+  <div class="modal">
+    <div class="card-title">
+      <span>1099-NEC Subcontractor Tracker</span>
+      <button type="button" class="btn-del" id="btn-close-1099" style="margin-top:0">Close</button>
+    </div>
+    <p style="font-size:0.78rem;color:var(--muted);margin-top:0;">
+      IRS rules require issuing a <strong>1099-NEC</strong> to any non-incorporated subcontractor or individual paid <strong>$600.00 or more</strong> in a calendar year via cash, check, ACH, or Zelle.
+    </p>
+    <div id="list-1099"></div>
+  </div>
+</div>
+
+<!-- EDIT ENTRY MODAL -->
+<div id="edit-modal" class="modal-backdrop">
+  <div class="modal">
+    <div class="card-title">
+      <span>Edit Entry</span>
+      <button type="button" class="btn-del" id="btn-close-edit" style="margin-top:0">Close</button>
+    </div>
+    <form id="edit-form">
+      <input type="hidden" id="edit-id" />
+      <div class="form-grid two-col">
+        <div class="field">
+          <label>Date</label>
+          <input type="date" id="edit-date" required />
+        </div>
+        <div class="field">
+          <label>Division</label>
+          <select id="edit-div">
+            <option value="Rental">Rental (Sched E)</option>
+            <option value="Construction">Construction (Sched C)</option>
+          </select>
+        </div>
+      </div>
+      <div class="field" style="margin-top:10px;">
+        <label>Property / Construction Job</label>
+        <select id="edit-prop" required></select>
+      </div>
+      <div id="edit-expense-fields">
+        <div class="form-grid two-col" style="margin-top:10px;">
+          <div class="field">
+            <label>Amount ($)</label>
+            <input type="number" id="edit-amount" step="0.01" min="0.01" inputmode="decimal" />
+          </div>
+          <div class="field">
+            <label>Vendor / Payee</label>
+            <input type="text" id="edit-vendor" />
+          </div>
+        </div>
+        <div class="form-grid two-col" style="margin-top:10px;">
+          <div class="field">
+            <label>Category</label>
+            <select id="edit-cat">
+              <option value="Materials & Supplies">Materials &amp; Supplies</option>
+              <option value="Repairs & Maintenance">Repairs &amp; Maintenance</option>
+              <option value="Subcontractors / Labor">Subcontractors / Labor (1099)</option>
+              <option value="Tools & Equipment">Tools &amp; Equipment</option>
+              <option value="Utilities">Utilities</option>
+              <option value="Insurance">Insurance</option>
+              <option value="Permits, Legal & Fees">Permits, Legal &amp; Fees</option>
+              <option value="Property Tax / Mortgage Int.">Property Tax / Mortgage Int.</option>
+              <option value="Advertising / Tenant Screening">Advertising / Tenant Screening</option>
+              <option value="Fuel / Vehicle">Fuel / Vehicle (Actual)</option>
+              <option value="Other Business Expense">Other Business Expense</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Sched E Treatment</label>
+            <select id="edit-tax-treatment">
+              <option value="Repair">Repair (Deduct Now)</option>
+              <option value="Capital Improvement">Capital Improvement (27.5-Yr)</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-top:9px;display:flex;align-items:center;gap:8px;font-size:0.78rem;color:var(--muted);">
+          <input type="checkbox" id="edit-is-1099" style="width:16px;height:16px;accent-color:var(--accent);" />
+          <label for="edit-is-1099" style="cursor:pointer;">Count toward 1099-NEC ($600 threshold)</label>
+        </div>
+      </div>
+      <div id="edit-mileage-fields" class="hidden">
+        <div class="form-grid two-col" style="margin-top:10px;">
+          <div class="field">
+            <label>From</label>
+            <input type="text" id="edit-from" />
+          </div>
+          <div class="field">
+            <label>To</label>
+            <input type="text" id="edit-to" />
+          </div>
+        </div>
+        <div class="form-grid two-col" style="margin-top:10px;">
+          <div class="field">
+            <label>Miles</label>
+            <input type="number" id="edit-miles" step="0.1" min="0.1" inputmode="decimal" />
+          </div>
+          <div class="field">
+            <label>IRS Rate ($/mi)</label>
+            <input type="number" id="edit-rate" step="0.001" min="0.01" inputmode="decimal" />
+          </div>
+        </div>
+      </div>
+      <div class="field" style="margin-top:10px;">
+        <label>Notes / Business Purpose</label>
+        <input type="text" id="edit-notes" />
+      </div>
+      <button type="submit" class="btn-submit">Update Entry</button>
+    </form>
+  </div>
+</div>
+
+<script>
+  // Immediately hide the diagnostic warning once the main script parses cleanly
+  (function () {
+    var warn = document.getElementById('script-warning');
+    if (warn) warn.style.display = 'none';
+  })();
+
+  var LEGACY_KEYS = {
+    entries: 'ohvertime_ledger_entries_v2',
+    props: 'ohvertime_ledger_props_v2',
+    vendors: 'ohvertime_ledger_vendors_v2',
+    routes: 'ohvertime_ledger_routes_v2'
+  };
+  var SYNC_CODE_KEY = 'ohvertime_cloud_sync_code_v1';
+  var CLOUD_BASE_URL = 'https://ohvertime-ledger-default-rtdb.firebaseio.com/ledgers';
+
+  var DEFAULT_PROPS = [
+    '102 Church St, Bethesda, OH',
+    'General / Overhead (Ohvertime LLC)'
+  ];
+  var DEFAULT_VENDORS = [
+    "Lowe's - St. Clairsville",
+    "Home Depot",
+    "84 Lumber",
+    "Menards",
+    "Ace Hardware"
+  ];
+  var DEFAULT_ROUTES = [
+    {
+      id: 'rt_1',
+      label: 'Shadyside -> 102 Church St (RT)',
+      division: 'Rental',
+      property: '102 Church St, Bethesda, OH',
+      from: 'Shadyside, OH',
+      to: '102 Church St, Bethesda, OH (Round Trip)',
+      miles: 34.0,
+      purpose: 'Rental inspection / maintenance'
+    },
+    {
+      id: 'rt_2',
+      label: "Shadyside -> Lowe's St. C (RT)",
+      division: 'Construction',
+      property: 'General / Overhead (Ohvertime LLC)',
+      from: 'Shadyside, OH',
+      to: "Lowe's St. Clairsville, OH (Round Trip)",
+      miles: 24.0,
+      purpose: 'Material & supply pickup'
+    }
+  ];
+
+  var memFallback = {};
+  var safeStorage = {
+    get: function (k) {
+      try { return window.localStorage.getItem(k); } catch (e) { return memFallback[k] || null; }
+    },
+    set: function (k, v) {
+      try { window.localStorage.setItem(k, v); } catch (e) { memFallback[k] = v; }
+    },
+    remove: function (k) {
+      try { window.localStorage.removeItem(k); } catch (e) { delete memFallback[k]; }
+    }
+  };
+
+  var DB_NAME = 'OhvertimeLedgerDB';
+  var DB_VERSION = 1;
+  var dbInstance = null;
+  var idbAvailable = true;
+  var memStore = { meta: {}, entries: {}, receipts: {} };
+
+  function openLedgerDB() {
+    return new Promise(function (resolve) {
+      if (!window.indexedDB) {
+        idbAvailable = false;
+        resolve(null);
+        return;
+      }
+      try {
+        var req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = function (e) {
+          var db = e.target.result;
+          if (!db.objectStoreNames.contains('meta')) db.createObjectStore('meta');
+          if (!db.objectStoreNames.contains('entries')) db.createObjectStore('entries', { keyPath: 'id' });
+          if (!db.objectStoreNames.contains('receipts')) db.createObjectStore('receipts');
+        };
+        req.onsuccess = function (e) {
+          dbInstance = e.target.result;
+          resolve(dbInstance);
+        };
+        req.onerror = function () {
+          idbAvailable = false;
+          resolve(null);
+        };
+      } catch (err) {
+        idbAvailable = false;
+        resolve(null);
+      }
+    });
+  }
+
+  function idbGetMeta(key) {
+    return new Promise(function (resolve) {
+      if (!dbInstance) return resolve(memStore.meta[key]);
+      var tx = dbInstance.transaction('meta', 'readonly');
+      var req = tx.objectStore('meta').get(key);
+      req.onsuccess = function () { resolve(req.result); };
+      req.onerror = function () { resolve(undefined); };
+    });
+  }
+
+  function idbSetMeta(key, val) {
+    return new Promise(function (resolve) {
+      memStore.meta[key] = val;
+      if (!dbInstance) return resolve();
+      var tx = dbInstance.transaction('meta', 'readwrite');
+      tx.objectStore('meta').put(val, key);
+      tx.oncomplete = function () { resolve(); };
+      tx.onerror = function () { resolve(); };
+    });
+  }
+
+  function idbGetAllEntries() {
+    return new Promise(function (resolve) {
+      if (!dbInstance) return resolve(Object.values(memStore.entries));
+      var tx = dbInstance.transaction('entries', 'readonly');
+      var req = tx.objectStore('entries').getAll();
+      req.onsuccess = function () { resolve(req.result || []); };
+      req.onerror = function () { resolve([]); };
+    });
+  }
+
+  function idbPutEntry(entry) {
+    return new Promise(function (resolve) {
+      memStore.entries[entry.id] = entry;
+      if (!dbInstance) return resolve();
+      var tx = dbInstance.transaction('entries', 'readwrite');
+      tx.objectStore('entries').put(entry);
+      tx.oncomplete = function () { resolve(); };
+      tx.onerror = function () { resolve(); };
+    });
+  }
+
+  function idbDeleteEntry(id) {
+    return new Promise(function (resolve) {
+      delete memStore.entries[id];
+      delete memStore.receipts[id];
+      if (!dbInstance) return resolve();
+      var tx = dbInstance.transaction(['entries', 'receipts'], 'readwrite');
+      tx.objectStore('entries').delete(id);
+      tx.objectStore('receipts').delete(id);
+      tx.oncomplete = function () { resolve(); };
+      tx.onerror = function () { resolve(); };
+    });
+  }
+
+  function idbReplaceAllEntries(list) {
+    return new Promise(function (resolve) {
+      memStore.entries = {};
+      list.forEach(function (item) { memStore.entries[item.id] = item; });
+      if (!dbInstance) return resolve();
+      var tx = dbInstance.transaction('entries', 'readwrite');
+      var store = tx.objectStore('entries');
+      store.clear();
+      list.forEach(function (item) { store.put(item); });
+      tx.oncomplete = function () { resolve(); };
+      tx.onerror = function () { resolve(); };
+    });
+  }
+
+  function idbPutReceipt(entryId, dataUrl) {
+    return new Promise(function (resolve) {
+      memStore.receipts[entryId] = dataUrl;
+      if (!dbInstance) return resolve();
+      var tx = dbInstance.transaction('receipts', 'readwrite');
+      tx.objectStore('receipts').put(dataUrl, entryId);
+      tx.oncomplete = function () { resolve(); };
+      tx.onerror = function () { resolve(); };
+    });
+  }
+
+  function idbGetReceipt(entryId) {
+    return new Promise(function (resolve) {
+      if (memStore.receipts[entryId]) return resolve(memStore.receipts[entryId]);
+      if (!dbInstance) return resolve(null);
+      var tx = dbInstance.transaction('receipts', 'readonly');
+      var req = tx.objectStore('receipts').get(entryId);
+      req.onsuccess = function () { resolve(req.result || null); };
+      req.onerror = function () { resolve(null); };
+    });
+  }
+
+  function idbGetAllReceiptsMap() {
+    return new Promise(function (resolve) {
+      if (!dbInstance) return resolve(Object.assign({}, memStore.receipts));
+      var tx = dbInstance.transaction('receipts', 'readonly');
+      var store = tx.objectStore('receipts');
+      var result = {};
+      var req = store.openCursor();
+      req.onsuccess = function (e) {
+        var cursor = e.target.result;
+        if (cursor) {
+          result[cursor.key] = cursor.value;
+          cursor.continue();
+        } else {
+          resolve(result);
+        }
+      };
+      req.onerror = function () { resolve({}); };
+    });
+  }
+
+  function idbGetReceiptCount() {
+    return new Promise(function (resolve) {
+      if (!dbInstance) return resolve(Object.keys(memStore.receipts).length);
+      var tx = dbInstance.transaction('receipts', 'readonly');
+      var req = tx.objectStore('receipts').count();
+      req.onsuccess = function () { resolve(req.result || 0); };
+      req.onerror = function () { resolve(0); };
+    });
+  }
+
+  var entries = [];
+  var properties = DEFAULT_PROPS.slice();
+  var vendors = DEFAULT_VENDORS.slice();
+  var routes = DEFAULT_ROUTES.slice();
+  var expDivision = 'Rental';
+  var mileDivision = 'Rental';
+  var expTaxTreatment = 'Repair';
+  var manualRateOverride = false;
+  var currentReceiptDataUrl = '';
+  var activeModalReceiptUrl = '';
+  var activeModalReceiptName = 'receipt.jpg';
+  var syncCode = safeStorage.get(SYNC_CODE_KEY) || '';
+  var syncTimer = null;
+
+  function todayISO() {
+    var d = new Date();
+    var off = d.getTimezoneOffset();
+    return new Date(d.getTime() - off * 60000).toISOString().split('T')[0];
+  }
+
+  function showToast(msg, isError) {
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.background = isError ? '#ef4444' : '#10b981';
+    t.style.color = isError ? '#fff' : '#052e16';
+    t.style.display = 'block';
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(function () { t.style.display = 'none'; }, 2500);
+  }
+
+  function formatMoney(n) {
+    return '$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function get2026IRSRate(dateStr) {
+    if (!dateStr) return 0.725;
+    return dateStr >= '2026-07-01' ? 0.760 : 0.725;
+  }
+
+  async function migrateFromLegacyStorage() {
+    var migratedFlag = await idbGetMeta('legacy_migrated_v1');
+    if (migratedFlag) return;
+    try {
+      var oldEntriesRaw = safeStorage.get(LEGACY_KEYS.entries);
+      var oldPropsRaw = safeStorage.get(LEGACY_KEYS.props);
+      var oldVendorsRaw = safeStorage.get(LEGACY_KEYS.vendors);
+      var oldRoutesRaw = safeStorage.get(LEGACY_KEYS.routes);
+
+      if (oldPropsRaw) await idbSetMeta('properties', JSON.parse(oldPropsRaw));
+      if (oldVendorsRaw) await idbSetMeta('vendors', JSON.parse(oldVendorsRaw));
+      if (oldRoutesRaw) await idbSetMeta('routes', JSON.parse(oldRoutesRaw));
+
+      if (oldEntriesRaw) {
+        var oldEntries = JSON.parse(oldEntriesRaw);
+        for (var i = 0; i < oldEntries.length; i++) {
+          var item = oldEntries[i];
+          if (item.receiptDataUrl) {
+            await idbPutReceipt(item.id, item.receiptDataUrl);
+            item.hasReceipt = true;
+            delete item.receiptDataUrl;
+          }
+          await idbPutEntry(item);
+        }
+      }
+      await idbSetMeta('legacy_migrated_v1', true);
+    } catch (e) {
+      await idbSetMeta('legacy_migrated_v1', true);
+    }
+  }
+
+  async function loadAllFromIDB() {
+    var savedProps = await idbGetMeta('properties');
+    var savedVendors = await idbGetMeta('vendors');
+    var savedRoutes = await idbGetMeta('routes');
+    var savedEntries = await idbGetAllEntries();
+
+    properties = Array.isArray(savedProps) && savedProps.length ? savedProps : DEFAULT_PROPS.slice();
+    vendors = Array.isArray(savedVendors) && savedVendors.length ? savedVendors : DEFAULT_VENDORS.slice();
+    routes = Array.isArray(savedRoutes) && savedRoutes.length ? savedRoutes : DEFAULT_ROUTES.slice();
+    entries = Array.isArray(savedEntries) ? savedEntries : [];
+  }
+
+  async function persistMetaToIDB(triggerSync) {
+    if (triggerSync === undefined) triggerSync = true;
+    await idbSetMeta('properties', properties);
+    await idbSetMeta('vendors', vendors);
+    await idbSetMeta('routes', routes);
+    await idbSetMeta('updatedAt', Date.now());
+    if (triggerSync && syncCode) scheduleCloudSync();
+  }
+
+  function updateSyncHeaderUI(statusText) {
+    var pill = document.getElementById('header-sync-pill');
+    var lbl = document.getElementById('header-sync-label');
+    if (syncCode) {
+      pill.classList.add('online');
+      lbl.textContent = statusText || syncCode;
+    } else {
+      pill.classList.remove('online');
+      lbl.textContent = idbAvailable ? 'IndexedDB' : 'Local';
+    }
+  }
+
+  function scheduleCloudSync() {
+    if (!syncCode) return;
+    updateSyncHeaderUI('Syncing...');
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(function () { pushToCloud(); }, 1100);
+  }
+
+  async function pushToCloud(specificReceiptId, deletedReceiptId) {
+    if (!syncCode) return;
+    try {
+      var cleanEntries = entries.map(function (e) {
+        var copy = Object.assign({}, e);
+        delete copy.receiptDataUrl;
+        return copy;
+      });
+      var metaPayload = {
+        updatedAt: Date.now(),
+        properties: properties,
+        vendors: vendors,
+        routes: routes,
+        entries: cleanEntries
+      };
+      var res = await fetch(CLOUD_BASE_URL + '/' + encodeURIComponent(syncCode) + '/ledger.json', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(metaPayload)
+      });
+      if (!res.ok) throw new Error('Cloud write failed');
+
+      if (specificReceiptId) {
+        var rData = await idbGetReceipt(specificReceiptId);
+        if (rData) {
+          await fetch(CLOUD_BASE_URL + '/' + encodeURIComponent(syncCode) + '/receipts/' + encodeURIComponent(specificReceiptId) + '.json', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ dataUrl: rData, updatedAt: Date.now() })
+          });
+        }
+      }
+      if (deletedReceiptId) {
+        await fetch(CLOUD_BASE_URL + '/' + encodeURIComponent(syncCode) + '/receipts/' + encodeURIComponent(deletedReceiptId) + '.json', {
+          method: 'DELETE'
+        });
+      }
+
+      var nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      updateSyncHeaderUI(syncCode);
+      var st = document.getElementById('sync-last-status');
+      if (st) st.textContent = 'Synced at ' + nowStr;
+    } catch (e) {
+      updateSyncHeaderUI('Offline');
+      var st2 = document.getElementById('sync-last-status');
+      if (st2) st2.textContent = 'Offline — saved locally in IndexedDB';
+    }
+  }
+
+  async function pullFromCloud(codeToPull, quiet) {
+    if (!codeToPull) codeToPull = syncCode;
+    if (!codeToPull) return false;
+    try {
+      var res = await fetch(CLOUD_BASE_URL + '/' + encodeURIComponent(codeToPull) + '/ledger.json');
+      if (!res.ok) throw new Error('Network error');
+      var data = await res.json();
+      if (!data) {
+        await pushToCloud();
+        return true;
+      }
+
+      if (Array.isArray(data.properties) && data.properties.length) properties = data.properties;
+      if (Array.isArray(data.vendors)) vendors = data.vendors;
+      if (Array.isArray(data.routes)) routes = data.routes;
+
+      if (Array.isArray(data.entries)) {
+        var localReceipts = await idbGetAllReceiptsMap();
+        var merged = [];
+        for (var i = 0; i < data.entries.length; i++) {
+          var item = data.entries[i];
+          if (item.hasReceipt && !localReceipts[item.id]) {
+            try {
+              var rRes = await fetch(CLOUD_BASE_URL + '/' + encodeURIComponent(codeToPull) + '/receipts/' + encodeURIComponent(item.id) + '.json');
+              if (rRes.ok) {
+                var rObj = await rRes.json();
+                if (rObj && rObj.dataUrl) await idbPutReceipt(item.id, rObj.dataUrl);
+              }
+            } catch (err) {}
+          }
+          merged.push(item);
+        }
+        entries = merged;
+        await idbReplaceAllEntries(entries);
+      }
+
+      await persistMetaToIDB(false);
+      refreshAllUI();
+      var nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      updateSyncHeaderUI(codeToPull);
+      var st = document.getElementById('sync-last-status');
+      if (st) st.textContent = 'Synced at ' + nowStr;
+      if (!quiet) showToast('Synced with cloud');
+      return true;
+    } catch (e) {
+      updateSyncHeaderUI('Offline');
+      if (!quiet) showToast('Could not reach cloud (using IndexedDB)', true);
+      return false;
+    }
+  }
+
+  async function updateStorageStats() {
+    var receiptCount = await idbGetReceiptCount();
+    document.getElementById('idb-counts-text').textContent =
+      entries.length + ' ledger entries \u2022 ' + receiptCount + ' receipt photos stored locally';
+
+    if (navigator.storage && navigator.storage.estimate) {
+      try {
+        var est = await navigator.storage.estimate();
+        var used = est.usage || 0;
+        var quota = est.quota || 0;
+        var usedStr = used > 1024 * 1024 ? (used / (1024 * 1024)).toFixed(2) + ' MB' : Math.max(1, Math.round(used / 1024)) + ' KB';
+        var quotaStr = quota > 1024 * 1024 * 1024
+          ? (quota / (1024 * 1024 * 1024)).toFixed(1) + ' GB'
+          : Math.round(quota / (1024 * 1024)) + ' MB';
+        var pct = quota > 0 ? Math.min(100, Math.max(2, (used / quota) * 100)) : 4;
+        document.getElementById('idb-used-text').textContent = 'Used: ' + usedStr;
+        document.getElementById('idb-quota-text').textContent = 'Available: ' + quotaStr;
+        document.getElementById('idb-meter-fill').style.width = pct.toFixed(1) + '%';
+      } catch (e) {}
+    }
+
+    if (navigator.storage && navigator.storage.persisted) {
+      try {
+        var isPersisted = await navigator.storage.persisted();
+        document.getElementById('idb-persist-badge').textContent = isPersisted ? 'Storage Locked (Persistent)' : 'Standard Browser Quota';
+      } catch (e) {}
+    }
+  }
+
+  function openSyncModal() {
+    updateStorageStats();
+    var activeBox = document.getElementById('sync-active-box');
+    var setupBox = document.getElementById('sync-setup-box');
+    if (syncCode) {
+      activeBox.classList.remove('hidden');
+      setupBox.classList.add('hidden');
+      document.getElementById('active-sync-code-display').textContent = syncCode;
+    } else {
+      activeBox.classList.add('hidden');
+      setupBox.classList.remove('hidden');
+    }
+    document.getElementById('sync-modal').classList.add('open');
+  }
+
+  function closeSyncModal() {
+    document.getElementById('sync-modal').classList.remove('open');
+  }
+
+  async function createNewSyncCode() {
+    var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    var rand = '';
+    for (var i = 0; i < 4; i++) rand += chars[Math.floor(Math.random() * chars.length)];
+    syncCode = 'OHV-2026-' + rand;
+    safeStorage.set(SYNC_CODE_KEY, syncCode);
+    await pushToCloud();
+    var allRecs = await idbGetAllReceiptsMap();
+    var keys = Object.keys(allRecs);
+    for (var k = 0; k < keys.length; k++) {
+      await pushToCloud(keys[k]);
+    }
+    openSyncModal();
+    showToast('Sync Code Created: ' + syncCode);
+  }
+
+  async function joinExistingSyncCode() {
+    var raw = document.getElementById('join-sync-input').value.trim().toUpperCase();
+    if (!raw || raw.length < 6) {
+      showToast('Enter a valid Sync Code', true);
+      return;
+    }
+    syncCode = raw;
+    safeStorage.set(SYNC_CODE_KEY, syncCode);
+    var ok = await pullFromCloud(syncCode, false);
+    if (ok) openSyncModal();
+  }
+
+  async function manualCloudSyncNow() {
+    await pullFromCloud(syncCode, true);
+    await pushToCloud();
+    updateStorageStats();
+    showToast('Cloud Sync Complete');
+  }
+
+  function copySyncCode() {
+    if (!syncCode) return;
+    if (navigator.clipboard) navigator.clipboard.writeText(syncCode);
+    showToast('Copied ' + syncCode);
+  }
+
+  function disconnectSyncCode() {
+    if (!confirm('Disconnect Cloud Sync on this device? All local data stays safe in IndexedDB.')) return;
+    syncCode = '';
+    safeStorage.remove(SYNC_CODE_KEY);
+    updateSyncHeaderUI();
+    openSyncModal();
+    showToast('Disconnected from Cloud Sync');
+  }
+
+  function switchTab(tab) {
+    ['ledger', 'expense', 'mileage', 'manage'].forEach(function (t) {
+      document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+      document.getElementById('nav-' + t).classList.toggle('active', t === tab);
+    });
+    if (tab === 'ledger') renderLedger();
+    if (tab === 'manage') renderManageLists();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function setDivision(formType, div) {
+    if (formType === 'exp') {
+      expDivision = div;
+      document.getElementById('exp-div-rental').className = 'seg-btn' + (div === 'Rental' ? ' active-rental' : '');
+      document.getElementById('exp-div-const').className = 'seg-btn' + (div === 'Construction' ? ' active-const' : '');
+      document.getElementById('sched-e-tax-wrap').classList.toggle('hidden', div !== 'Rental');
+    } else {
+      mileDivision = div;
+      document.getElementById('mile-div-rental').className = 'seg-btn' + (div === 'Rental' ? ' active-rental' : '');
+      document.getElementById('mile-div-const').className = 'seg-btn' + (div === 'Construction' ? ' active-const' : '');
+    }
+  }
+
+  function setTaxTreatment(mode) {
+    expTaxTreatment = mode;
+    document.getElementById('tax-repair-btn').className = 'seg-btn' + (mode === 'Repair' ? ' active-repair' : '');
+    document.getElementById('tax-capex-btn').className = 'seg-btn' + (mode === 'Capital Improvement' ? ' active-capex' : '');
+  }
+
+  function handleCategoryChange() {
+    var cat = document.getElementById('exp-cat').value;
+    if (cat === 'Subcontractors / Labor') {
+      document.getElementById('exp-is-1099').checked = true;
+      checkVendor1099Hint();
+    }
+  }
+
+  function pickSavedVendor(val) {
+    if (!val) return;
+    document.getElementById('exp-vendor').value = val;
+    checkVendor1099Hint();
+  }
+
+  function checkVendor1099Hint() {
+    var name = document.getElementById('exp-vendor').value.trim();
+    var hintEl = document.getElementById('vendor-1099-hint');
+    if (!name) {
+      hintEl.textContent = '';
+      return;
+    }
+    var year = (document.getElementById('exp-date').value || todayISO()).slice(0, 4);
+    var ytd = entries
+      .filter(function (e) { return e.type === 'expense' && e.is1099 && e.date.startsWith(year) && e.vendor.toLowerCase() === name.toLowerCase(); })
+      .reduce(function (s, e) { return s + Number(e.amount || 0); }, 0);
+    if (ytd > 0 || document.getElementById('exp-is-1099').checked) {
+      hintEl.textContent = year + ' 1099 YTD: ' + formatMoney(ytd);
+    } else {
+      hintEl.textContent = '';
+    }
+  }
+
+  function handleReceiptFile(event) {
+    var file = event.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function (e) {
+      var img = new Image();
+      img.onload = function () {
+        var maxDim = 1100;
+        var w = img.width;
+        var h = img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w > h) {
+            h = Math.round((h * maxDim) / w);
+            w = maxDim;
+          } else {
+            w = Math.round((w * maxDim) / h);
+            h = maxDim;
+          }
+        }
+        var canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        var ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        currentReceiptDataUrl = canvas.toDataURL('image/jpeg', 0.72);
+        var kb = Math.round((currentReceiptDataUrl.length * 3) / 4 / 1024);
+
+        var thumb = document.getElementById('exp-receipt-thumb');
+        thumb.src = currentReceiptDataUrl;
+        thumb.classList.remove('hidden');
+        document.getElementById('receipt-status-text').textContent = 'Receipt attached';
+        document.getElementById('receipt-size-lbl').textContent = 'Compressed: ' + kb + ' KB';
+        document.getElementById('btn-clear-receipt').classList.remove('hidden');
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function clearReceiptDraft() {
+    currentReceiptDataUrl = '';
+    document.getElementById('exp-receipt-input').value = '';
+    document.getElementById('exp-receipt-thumb').classList.add('hidden');
+    document.getElementById('receipt-status-text').textContent = 'No receipt attached';
+    document.getElementById('receipt-size-lbl').textContent = 'Auto-compressed JPEG';
+    document.getElementById('btn-clear-receipt').classList.add('hidden');
+  }
+
+  async function viewEntryReceipt(entryId) {
+    var entry = entries.find(function (e) { return e.id === entryId; });
+    var dataUrl = await idbGetReceipt(entryId);
+    if (!dataUrl) {
+      showToast('Receipt photo not found locally', true);
+      return;
+    }
+    var label = entry ? (entry.vendor + ' (' + entry.date + ')') : 'Receipt Photo';
+    openReceiptModal(dataUrl, label);
+  }
+
+  function openReceiptModal(dataUrl, title) {
+    if (!dataUrl) return;
+    activeModalReceiptUrl = dataUrl;
+    activeModalReceiptName = (title || 'receipt').replace(/[^a-z0-9_-]/gi, '_') + '.jpg';
+    document.getElementById('receipt-modal-title').textContent = title || 'Receipt Photo';
+    document.getElementById('receipt-modal-img').src = dataUrl;
+    document.getElementById('receipt-modal').classList.add('open');
+  }
+
+  function closeReceiptModal() {
+    document.getElementById('receipt-modal').classList.remove('open');
+  }
+
+  function downloadSingleReceipt() {
+    if (!activeModalReceiptUrl) return;
+    var a = document.createElement('a');
+    a.href = activeModalReceiptUrl;
+    a.download = activeModalReceiptName;
+    a.click();
+  }
+
+  function renderRoutePresets() {
+    var strip = document.getElementById('route-preset-strip');
+    if (!routes.length) {
+      strip.innerHTML = '<span style="font-size:0.75rem;color:var(--muted);">No saved presets yet</span>';
+      return;
+    }
+    strip.innerHTML = routes.map(function (r) {
+      return '<button type="button" class="preset-chip" data-route-id="' + escapeHTML(r.id) + '">&#128663; ' +
+        escapeHTML(r.label) + ' (' + Number(r.miles).toFixed(1) + ' mi)</button>';
+    }).join('');
+  }
+
+  function applyRoutePreset(id) {
+    var r = routes.find(function (x) { return x.id === id; });
+    if (!r) return;
+    setDivision('mile', r.division || 'Rental');
+    if (properties.includes(r.property)) {
+      document.getElementById('mile-prop').value = r.property;
+    }
+    document.getElementById('mile-from').value = r.from;
+    document.getElementById('mile-to').value = r.to;
+    document.getElementById('mile-dist').value = r.miles;
+    document.getElementById('mile-purpose').value = r.purpose || '';
+    document.getElementById('mile-odo-start').value = '';
+    document.getElementById('mile-odo-end').value = '';
+    recalcMileage();
+    showToast('Loaded: ' + r.label);
+  }
+
+  async function saveCurrentAsRoutePreset() {
+    var from = document.getElementById('mile-from').value.trim();
+    var to = document.getElementById('mile-to').value.trim();
+    var miles = parseFloat(document.getElementById('mile-dist').value);
+    var prop = document.getElementById('mile-prop').value;
+    var purpose = document.getElementById('mile-purpose').value.trim();
+    if (!from || !to || !miles || miles <= 0) {
+      showToast('Enter From, To, and Miles first', true);
+      return;
+    }
+    var defaultLabel = from.split(',')[0] + ' -> ' + to.split(',')[0];
+    var label = prompt('Name for this 1-Tap Route Preset:', defaultLabel);
+    if (!label) return;
+    routes.push({
+      id: 'rt_' + Date.now(),
+      label: label.trim(),
+      division: mileDivision,
+      property: prop,
+      from: from,
+      to: to,
+      miles: miles,
+      purpose: purpose
+    });
+    await persistMetaToIDB();
+    renderRoutePresets();
+    showToast('Route preset saved');
+  }
+
+  async function deleteRoutePreset(id) {
+    routes = routes.filter(function (r) { return r.id !== id; });
+    await persistMetaToIDB();
+    renderRoutePresets();
+    renderManageLists();
+    showToast('Route preset removed');
+  }
+
+  function calcOdo() {
+    var s = parseFloat(document.getElementById('mile-odo-start').value);
+    var e = parseFloat(document.getElementById('mile-odo-end').value);
+    if (!isNaN(s) && !isNaN(e) && e > s) {
+      document.getElementById('mile-dist').value = (e - s).toFixed(1);
+    }
+    recalcMileage();
+  }
+
+  function recalcMileage(isManualRate) {
+    if (isManualRate) manualRateOverride = true;
+    var dateVal = document.getElementById('mile-date').value;
+    if (!manualRateOverride) {
+      var autoRate = get2026IRSRate(dateVal);
+      document.getElementById('mile-rate').value = autoRate.toFixed(3);
+      document.getElementById('mile-rate-note').textContent =
+        dateVal >= '2026-07-01'
+          ? 'IRS Jul–Dec 2026 Rate ($0.760/mi)'
+          : 'IRS Jan–Jun 2026 Rate ($0.725/mi)';
+    }
+    var dist = parseFloat(document.getElementById('mile-dist').value) || 0;
+    var rate = parseFloat(document.getElementById('mile-rate').value) || 0;
+    document.getElementById('mile-deduction-preview').textContent = formatMoney(dist * rate);
+  }
+
+  async function saveExpense(e) {
+    e.preventDefault();
+    var vendorName = document.getElementById('exp-vendor').value.trim();
+    var cat = document.getElementById('exp-cat').value;
+    var is1099 = document.getElementById('exp-is-1099').checked || cat === 'Subcontractors / Labor';
+    var entryId = 'exp_' + Date.now();
+    var hasReceipt = Boolean(currentReceiptDataUrl);
+
+    if (hasReceipt) {
+      await idbPutReceipt(entryId, currentReceiptDataUrl);
+    }
+
+    var entry = {
+      id: entryId,
+      type: 'expense',
+      division: expDivision,
+      date: document.getElementById('exp-date').value,
+      amount: parseFloat(document.getElementById('exp-amount').value),
+      property: document.getElementById('exp-prop').value,
+      vendor: vendorName,
+      category: cat,
+      payment: document.getElementById('exp-pay').value,
+      taxTreatment: expDivision === 'Rental' ? expTaxTreatment : 'Business Expense',
+      is1099: is1099,
+      hasReceipt: hasReceipt,
+      notes: document.getElementById('exp-notes').value.trim()
+    };
+
+    entries.unshift(entry);
+    await idbPutEntry(entry);
+
+    if (vendorName && !vendors.some(function (v) { return v.toLowerCase() === vendorName.toLowerCase(); })) {
+      vendors.push(vendorName);
+      vendors.sort(function (a, b) { return a.localeCompare(b); });
+      await persistMetaToIDB(false);
+    }
+
+    if (syncCode) {
+      pushToCloud(hasReceipt ? entryId : null);
+    }
+
+    document.getElementById('exp-amount').value = '';
+    document.getElementById('exp-notes').value = '';
+    document.getElementById('exp-is-1099').checked = false;
+    clearReceiptDraft();
+    setTaxTreatment('Repair');
+    refreshAllUI();
+    showToast(hasReceipt ? 'Expense + Receipt saved to Vault' : 'Expense saved');
+    switchTab('ledger');
+  }
+
+  async function saveMileage(e) {
+    e.preventDefault();
+    var dist = parseFloat(document.getElementById('mile-dist').value);
+    var rate = parseFloat(document.getElementById('mile-rate').value);
+    var entry = {
+      id: 'mile_' + Date.now(),
+      type: 'mileage',
+      division: mileDivision,
+      date: document.getElementById('mile-date').value,
+      property: document.getElementById('mile-prop').value,
+      from: document.getElementById('mile-from').value.trim(),
+      to: document.getElementById('mile-to').value.trim(),
+      odoStart: document.getElementById('mile-odo-start').value.trim(),
+      odoEnd: document.getElementById('mile-odo-end').value.trim(),
+      miles: dist,
+      rate: rate,
+      amount: Number((dist * rate).toFixed(2)),
+      notes: document.getElementById('mile-purpose').value.trim()
+    };
+    entries.unshift(entry);
+    await idbPutEntry(entry);
+    if (syncCode) scheduleCloudSync();
+
+    document.getElementById('mile-dist').value = '';
+    document.getElementById('mile-odo-start').value = '';
+    document.getElementById('mile-odo-end').value = '';
+    document.getElementById('mile-purpose').value = '';
+    recalcMileage();
+    refreshAllUI();
+    showToast('Saved ' + dist.toFixed(1) + ' mi (' + formatMoney(entry.amount) + ')');
+    switchTab('ledger');
+  }
+
+  async function deleteEntry(id) {
+    if (!confirm('Delete this entry and any attached receipt from your ledger?')) return;
+    entries = entries.filter(function (x) { return x.id !== id; });
+    await idbDeleteEntry(id);
+    if (syncCode) pushToCloud(null, id);
+    refreshAllUI();
+    showToast('Entry deleted');
+  }
+
+  function openEditModal(id) {
+    var item = entries.find(function (x) { return x.id === id; });
+    if (!item) return;
+    populatePropertySelects();
+    document.getElementById('edit-id').value = item.id;
+    document.getElementById('edit-date').value = item.date;
+    document.getElementById('edit-div').value = item.division;
+    document.getElementById('edit-prop').value = item.property;
+    document.getElementById('edit-notes').value = item.notes || '';
+
+    var isExp = item.type === 'expense';
+    document.getElementById('edit-expense-fields').classList.toggle('hidden', !isExp);
+    document.getElementById('edit-mileage-fields').classList.toggle('hidden', isExp);
+
+    if (isExp) {
+      document.getElementById('edit-amount').value = item.amount;
+      document.getElementById('edit-vendor').value = item.vendor;
+      document.getElementById('edit-cat').value = item.category;
+      document.getElementById('edit-tax-treatment').value = item.taxTreatment || 'Repair';
+      document.getElementById('edit-is-1099').checked = Boolean(item.is1099);
+    } else {
+      document.getElementById('edit-from').value = item.from;
+      document.getElementById('edit-to').value = item.to;
+      document.getElementById('edit-miles').value = item.miles;
+      document.getElementById('edit-rate').value = item.rate;
+    }
+    document.getElementById('edit-modal').classList.add('open');
+  }
+
+  function closeEditModal() {
+    document.getElementById('edit-modal').classList.remove('open');
+  }
+
+  async function saveEdit(e) {
+    e.preventDefault();
+    var id = document.getElementById('edit-id').value;
+    var item = entries.find(function (x) { return x.id === id; });
+    if (!item) return;
+
+    item.date = document.getElementById('edit-date').value;
+    item.division = document.getElementById('edit-div').value;
+    item.property = document.getElementById('edit-prop').value;
+    item.notes = document.getElementById('edit-notes').value.trim();
+
+    if (item.type === 'expense') {
+      item.amount = parseFloat(document.getElementById('edit-amount').value);
+      item.vendor = document.getElementById('edit-vendor').value.trim();
+      item.category = document.getElementById('edit-cat').value;
+      item.taxTreatment = item.division === 'Rental' ? document.getElementById('edit-tax-treatment').value : 'Business Expense';
+      item.is1099 = document.getElementById('edit-is-1099').checked || item.category === 'Subcontractors / Labor';
+    } else {
+      item.from = document.getElementById('edit-from').value.trim();
+      item.to = document.getElementById('edit-to').value.trim();
+      item.miles = parseFloat(document.getElementById('edit-miles').value);
+      item.rate = parseFloat(document.getElementById('edit-rate').value);
+      item.amount = Number((item.miles * item.rate).toFixed(2));
+    }
+
+    await idbPutEntry(item);
+    if (syncCode) scheduleCloudSync();
+    closeEditModal();
+    refreshAllUI();
+    showToast('Entry updated');
+  }
+
+  function get1099Summary(year) {
+    if (!year) year = String(new Date().getFullYear());
+    var map = {};
+    entries.forEach(function (e) {
+      if (e.type !== 'expense' || !e.is1099 || !e.date.startsWith(year)) return;
+      var key = e.vendor.trim();
+      if (!key) return;
+      if (!map[key]) map[key] = { name: key, total: 0, count: 0 };
+      map[key].total += Number(e.amount || 0);
+      map[key].count += 1;
+    });
+    return Object.values(map).sort(function (a, b) { return b.total - a.total; });
+  }
+
+  function update1099Banner() {
+    var year = String(new Date().getFullYear());
+    var list = get1099Summary(year);
+    var over = list.filter(function (x) { return x.total >= 600; });
+    var banner = document.getElementById('alert-1099');
+    if (over.length > 0) {
+      banner.classList.remove('hidden');
+      var names = over.map(function (x) { return x.name + ' (' + formatMoney(x.total) + ')'; }).join(', ');
+      document.getElementById('alert-1099-text').innerHTML =
+        '<strong>' + year + ' 1099-NEC Alert:</strong> ' + escapeHTML(names) + ' reached $600+.';
+    } else {
+      banner.classList.add('hidden');
+    }
+  }
+
+  function open1099Modal() {
+    var year = String(new Date().getFullYear());
+    var list = get1099Summary(year);
+    var el = document.getElementById('list-1099');
+    if (!list.length) {
+      el.innerHTML = '<div class="empty-state">No subcontractor / 1099-NEC payments logged for ' + year + '.</div>';
+    } else {
+      el.innerHTML = list.map(function (s) {
+        var needs1099 = s.total >= 600;
+        return '<div class="prop-row"><div><strong>' + escapeHTML(s.name) + '</strong>' +
+          '<div style="font-size:0.74rem;color:var(--muted);">' + s.count + ' payment' + (s.count === 1 ? '' : 's') + ' in ' + year + '</div></div>' +
+          '<div style="text-align:right;"><div style="font-weight:800;color:' + (needs1099 ? '#fca5a5' : 'var(--text)') + ';">' + formatMoney(s.total) + '</div>' +
+          '<span class="badge ' + (needs1099 ? 'b-1099' : 'b-prop') + '">' + (needs1099 ? '1099-NEC Required' : formatMoney(600 - s.total) + ' to $600') + '</span></div></div>';
+      }).join('');
+    }
+    document.getElementById('modal-1099').classList.add('open');
+  }
+
+  function close1099Modal() {
+    document.getElementById('modal-1099').classList.remove('open');
+  }
+
+  function getFilteredEntries() {
+    var q = document.getElementById('filter-search').value.trim().toLowerCase();
+    var p = document.getElementById('filter-prop').value;
+    var d = document.getElementById('filter-div').value;
+    var m = document.getElementById('filter-month').value;
+
+    return entries
+      .filter(function (e) {
+        if (p !== 'ALL' && e.property !== p) return false;
+        if (d !== 'ALL' && e.division !== d) return false;
+        if (m !== 'ALL' && !e.date.startsWith(m)) return false;
+        if (q) {
+          var hay = [e.vendor, e.category, e.notes, e.property, e.from, e.to, e.taxTreatment]
+            .filter(Boolean)
+            .join(' ')
+            .toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      })
+      .sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
+  }
+
+  function renderKPIs(filtered) {
+    var expTotal = 0, expCount = 0;
+    var mileTotal = 0, milesSum = 0;
+    var rentalTotal = 0, constTotal = 0, capexTotal = 0, receiptCount = 0;
+
+    filtered.forEach(function (e) {
+      var amt = Number(e.amount || 0);
+      if (e.type === 'expense') {
+        expTotal += amt;
+        expCount++;
+        if (e.hasReceipt || e.receiptDataUrl) receiptCount++;
+        if (e.division === 'Rental' && e.taxTreatment === 'Capital Improvement') capexTotal += amt;
+      } else {
+        mileTotal += amt;
+        milesSum += Number(e.miles || 0);
+      }
+      if (e.division === 'Rental') rentalTotal += amt;
+      else constTotal += amt;
+    });
+
+    document.getElementById('kpi-exp').textContent = formatMoney(expTotal);
+    document.getElementById('kpi-exp-count').textContent = expCount + ' expense' + (expCount === 1 ? '' : 's');
+    document.getElementById('kpi-mile').textContent = formatMoney(mileTotal);
+    document.getElementById('kpi-mile-sub').textContent = milesSum.toFixed(1) + ' mi logged';
+    document.getElementById('kpi-rental').textContent = formatMoney(rentalTotal);
+    document.getElementById('kpi-capex-sub').textContent = formatMoney(capexTotal) + ' CapEx';
+    document.getElementById('kpi-const').textContent = formatMoney(constTotal);
+    document.getElementById('kpi-receipt-sub').textContent = receiptCount + ' receipt' + (receiptCount === 1 ? '' : 's');
+
+    var grand = rentalTotal + constTotal;
+    var rPct = grand > 0 ? Math.round((rentalTotal / grand) * 100) : 50;
+    var cPct = grand > 0 ? 100 - rPct : 50;
+    document.getElementById('split-rental-lbl').textContent = 'Rentals (Sched E): ' + rPct + '%';
+    document.getElementById('split-const-lbl').textContent = 'Construction (Sched C): ' + cPct + '%';
+    document.getElementById('bar-rental').style.width = rPct + '%';
+    document.getElementById('bar-const').style.width = cPct + '%';
+  }
+
+  function renderLedger() {
+    var filtered = getFilteredEntries();
+    renderKPIs(filtered);
+    update1099Banner();
+
+    var listEl = document.getElementById('ledger-list');
+    if (!filtered.length) {
+      listEl.innerHTML = '<div class="empty-state">No entries match your filter yet.<br>Tap <strong>+ Expense</strong> or <strong>+ Mileage</strong> below to log your first item for Ohvertime Properties LLC.</div>';
+      return;
+    }
+
+    listEl.innerHTML = filtered.map(function (e) {
+      var divBadge = e.division === 'Rental'
+        ? '<span class="badge b-rental">Sched E</span>'
+        : '<span class="badge b-const">Sched C</span>';
+      var typeBadge = e.type === 'mileage'
+        ? '<span class="badge b-mile">' + Number(e.miles).toFixed(1) + ' mi</span>'
+        : '<span class="badge b-prop">' + escapeHTML(e.category) + '</span>';
+      var capexBadge = (e.type === 'expense' && e.division === 'Rental' && e.taxTreatment === 'Capital Improvement')
+        ? '<span class="badge b-capex">CapEx 27.5-Yr</span>'
+        : '';
+      var badge1099 = (e.type === 'expense' && e.is1099)
+        ? '<span class="badge b-1099">1099</span>'
+        : '';
+      var title = e.type === 'mileage'
+        ? escapeHTML(e.from) + ' &rarr; ' + escapeHTML(e.to)
+        : escapeHTML(e.vendor);
+      var subRight = e.type === 'mileage'
+        ? '@ $' + Number(e.rate).toFixed(3) + '/mi'
+        : escapeHTML(e.payment || '');
+      var receiptBtn = (e.type === 'expense' && (e.hasReceipt || e.receiptDataUrl))
+        ? '<button type="button" class="chip-action receipt" data-action="receipt" data-id="' + escapeHTML(e.id) + '">&#128247; View Receipt</button>'
+        : '';
+
+      return '<div class="entry-item"><div class="entry-main"><div class="badges">' +
+        divBadge + typeBadge + capexBadge + badge1099 +
+        '<span class="badge b-prop">' + escapeHTML(e.property) + '</span></div>' +
+        '<div class="entry-title">' + title + '</div>' +
+        '<div class="entry-meta">' + e.date + (e.notes ? ' &bull; ' + escapeHTML(e.notes) : '') + '</div>' +
+        '<div class="entry-actions">' + receiptBtn +
+        '<button type="button" class="chip-action" data-action="edit" data-id="' + escapeHTML(e.id) + '">Edit</button></div></div>' +
+        '<div class="entry-right"><div class="entry-amount">' + formatMoney(e.amount) + '</div>' +
+        '<div class="entry-sub">' + subRight + '</div>' +
+        '<button type="button" class="btn-del" data-action="delete" data-id="' + escapeHTML(e.id) + '">Delete</button></div></div>';
+    }).join('');
+  }
+
+  function populatePropertySelects() {
+    var expSel = document.getElementById('exp-prop');
+    var mileSel = document.getElementById('mile-prop');
+    var editSel = document.getElementById('edit-prop');
+    var filterSel = document.getElementById('filter-prop');
+
+    var prevFilter = filterSel.value;
+    var opts = properties.map(function (p) { return '<option value="' + escapeHTML(p) + '">' + escapeHTML(p) + '</option>'; }).join('');
+    expSel.innerHTML = opts;
+    mileSel.innerHTML = opts;
+    editSel.innerHTML = opts;
+    filterSel.innerHTML = '<option value="ALL">All Properties / Jobs</option>' + opts;
+    if (properties.includes(prevFilter)) filterSel.value = prevFilter;
+  }
+
+  function populateVendorSelect() {
+    var sel = document.getElementById('exp-vendor-select');
+    sel.innerHTML = '<option value="">Saved vendors...</option>' +
+      vendors.map(function (v) { return '<option value="' + escapeHTML(v) + '">' + escapeHTML(v) + '</option>'; }).join('');
+  }
+
+  function populateMonthFilter() {
+    var sel = document.getElementById('filter-month');
+    var prev = sel.value;
+    var months = Array.from(new Set(entries.map(function (e) { return e.date.slice(0, 7); }))).sort().reverse();
+    sel.innerHTML = '<option value="ALL">All Months</option>' +
+      months.map(function (m) { return '<option value="' + m + '">' + m + '</option>'; }).join('');
+    if (months.includes(prev)) sel.value = prev;
+  }
+
+  async function addProperty() {
+    var inp = document.getElementById('new-prop-name');
+    var val = inp.value.trim();
+    if (!val) return;
+    if (!properties.includes(val)) {
+      properties.push(val);
+      await persistMetaToIDB();
+    }
+    inp.value = '';
+    populatePropertySelects();
+    renderManageLists();
+    showToast('Property / Job added');
+  }
+
+  async function removeProperty(idx) {
+    if (properties.length <= 1) {
+      showToast('Keep at least one property/job', true);
+      return;
+    }
+    properties.splice(idx, 1);
+    await persistMetaToIDB();
+    populatePropertySelects();
+    renderManageLists();
+  }
+
+  async function addSavedVendorManual() {
+    var inp = document.getElementById('new-vendor-name');
+    var val = inp.value.trim();
+    if (!val) return;
+    if (!vendors.some(function (v) { return v.toLowerCase() === val.toLowerCase(); })) {
+      vendors.push(val);
+      vendors.sort(function (a, b) { return a.localeCompare(b); });
+      await persistMetaToIDB();
+    }
+    inp.value = '';
+    populateVendorSelect();
+    renderManageLists();
+    showToast('Vendor saved');
+  }
+
+  async function removeSavedVendor(idx) {
+    vendors.splice(idx, 1);
+    await persistMetaToIDB();
+    populateVendorSelect();
+    renderManageLists();
+  }
+
+  function renderManageLists() {
+    document.getElementById('prop-count-lbl').textContent = properties.length + ' saved';
+    document.getElementById('prop-list').innerHTML = properties.map(function (p, i) {
+      return '<div class="prop-row"><span>' + escapeHTML(p) + '</span>' +
+        '<button type="button" class="btn-del" data-del-prop="' + i + '" style="margin-top:0">Remove</button></div>';
+    }).join('');
+
+    document.getElementById('route-count-lbl').textContent = routes.length + ' saved';
+    document.getElementById('route-manage-list').innerHTML = routes.length
+      ? routes.map(function (r) {
+        return '<div class="prop-row"><div><strong>' + escapeHTML(r.label) + '</strong>' +
+          '<div style="font-size:0.74rem;color:var(--muted);">' + escapeHTML(r.from) + ' &rarr; ' + escapeHTML(r.to) + ' (' + Number(r.miles).toFixed(1) + ' mi)</div></div>' +
+          '<button type="button" class="btn-del" data-del-route="' + escapeHTML(r.id) + '" style="margin-top:0">Remove</button></div>';
+      }).join('')
+      : '<div style="font-size:0.8rem;color:var(--muted);">No saved routes yet. Use "+ Save Route Preset" in Mileage.</div>';
+
+    document.getElementById('vendor-count-lbl').textContent = vendors.length + ' saved';
+    document.getElementById('vendor-list').innerHTML = vendors.map(function (v, i) {
+      return '<div class="prop-row"><span>' + escapeHTML(v) + '</span>' +
+        '<button type="button" class="btn-del" data-del-vendor="' + i + '" style="margin-top:0">Remove</button></div>';
+    }).join('');
+  }
+
+  async function exportCSV() {
+    var rows = getFilteredEntries();
+    if (!rows.length) {
+      showToast('No entries to export', true);
+      return;
+    }
+    var headers = [
+      'Company', 'Date', 'Entry Type', 'Tax Division', 'Sched E Treatment',
+      'Property / Job', 'Vendor / Route', 'Category', '1099-NEC Eligible',
+      'Receipt Attached', 'Payment Method', 'Miles', 'IRS Rate ($/mi)',
+      'Deductible Amount ($)', 'Notes'
+    ];
+    var csvLines = [headers.join(',')];
+    rows.forEach(function (e) {
+      var vendorOrRoute = e.type === 'mileage' ? (e.from + ' -> ' + e.to) : e.vendor;
+      var cat = e.type === 'mileage' ? 'Business Mileage' : e.category;
+      var treatment = e.type === 'expense' && e.division === 'Rental' ? (e.taxTreatment || 'Repair') : '';
+      var cols = [
+        'Ohvertime Properties LLC',
+        e.date,
+        e.type === 'mileage' ? 'Mileage' : 'Expense',
+        e.division === 'Rental' ? 'Rental (Schedule E)' : 'Construction (Schedule C)',
+        treatment,
+        e.property,
+        vendorOrRoute,
+        cat,
+        e.type === 'expense' && e.is1099 ? 'Yes' : 'No',
+        e.type === 'expense' && (e.hasReceipt || e.receiptDataUrl) ? 'Yes' : 'No',
+        e.type === 'mileage' ? 'Standard Mileage' : (e.payment || ''),
+        e.type === 'mileage' ? Number(e.miles).toFixed(1) : '',
+        e.type === 'mileage' ? Number(e.rate).toFixed(3) : '',
+        Number(e.amount).toFixed(2),
+        e.notes || ''
+      ].map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; });
+      csvLines.push(cols.join(','));
+    });
+
+    var csvText = csvLines.join('\n');
+    var filename = 'Ohvertime_Properties_Tax_Ledger_' + todayISO() + '.csv';
+    var blob = new Blob([csvText], { type: 'text/csv;charset=utf-8;' });
+    var file = new File([blob], filename, { type: 'text/csv' });
+
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ title: 'Ohvertime Properties LLC Tax Ledger', files: [file] });
+        return;
+      } catch (err) {}
+    }
+
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('Tax CSV exported');
+  }
+
+  function crc32(buf) {
+    var crc = 0 ^ (-1);
+    for (var i = 0; i < buf.length; i++) {
+      crc = (crc >>> 8) ^ CRC_TABLE[(crc ^ buf[i]) & 0xff];
+    }
+    return (crc ^ (-1)) >>> 0;
+  }
+  var CRC_TABLE = (function () {
+    var t = new Uint32Array(256);
+    for (var i = 0; i < 256; i++) {
+      var c = i;
+      for (var k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+      t[i] = c;
+    }
+    return t;
+  })();
+
+  function dataUrlToUint8Array(dataUrl) {
+    var base64 = dataUrl.split(',')[1];
+    var bin = atob(base64);
+    var arr = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return arr;
+  }
+
+  function buildZipBlob(files) {
+    var encoder = new TextEncoder();
+    var localParts = [];
+    var centralParts = [];
+    var offset = 0;
+
+    files.forEach(function (f) {
+      var nameBytes = encoder.encode(f.name);
+      var data = f.data;
+      var crc = crc32(data);
+
+      var localHeader = new Uint8Array(30 + nameBytes.length);
+      var lv = new DataView(localHeader.buffer);
+      lv.setUint32(0, 0x04034b50, true);
+      lv.setUint16(4, 20, true);
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, data.length, true);
+      lv.setUint32(22, data.length, true);
+      lv.setUint16(26, nameBytes.length, true);
+      localHeader.set(nameBytes, 30);
+
+      localParts.push(localHeader, data);
+
+      var centralHeader = new Uint8Array(46 + nameBytes.length);
+      var cv = new DataView(centralHeader.buffer);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, data.length, true);
+      cv.setUint32(24, data.length, true);
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint32(42, offset, true);
+      centralHeader.set(nameBytes, 46);
+
+      centralParts.push(centralHeader);
+      offset += localHeader.length + data.length;
+    });
+
+    var centralSize = centralParts.reduce(function (s, p) { return s + p.length; }, 0);
+    var eocd = new Uint8Array(22);
+    var ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(8, files.length, true);
+    ev.setUint16(10, files.length, true);
+    ev.setUint32(12, centralSize, true);
+    ev.setUint32(16, offset, true);
+
+    return new Blob(localParts.concat(centralParts, [eocd]), { type: 'application/zip' });
+  }
+
+  async function exportReceiptsZip() {
+    var filtered = getFilteredEntries().filter(function (e) { return e.type === 'expense' && (e.hasReceipt || e.receiptDataUrl); });
+    if (!filtered.length) {
+      showToast('No receipt photos in current filter', true);
+      return;
+    }
+
+    var zipFiles = [];
+    var indexRows = [];
+    for (var idx = 0; idx < filtered.length; idx++) {
+      var e = filtered[idx];
+      var dataUrl = await idbGetReceipt(e.id);
+      if (!dataUrl) continue;
+      var safeVendor = e.vendor.replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '');
+      var fname = 'receipts/' + e.date + '_' + safeVendor + '_' + Number(e.amount).toFixed(2) + '_' + (idx + 1) + '.jpg';
+      zipFiles.push({ name: fname, data: dataUrlToUint8Array(dataUrl) });
+      indexRows.push('<tr><td>' + e.date + '</td><td>' + escapeHTML(e.vendor) + '</td><td>' + escapeHTML(e.property) + '</td><td>' + formatMoney(e.amount) + '</td><td>' + fname + '</td></tr>');
+    }
+
+    if (!zipFiles.length) {
+      showToast('No local receipt images available to zip', true);
+      return;
+    }
+
+    var indexHtml = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Ohvertime Properties LLC — Receipt Packet</title>' +
+      '<style>body{font-family:sans-serif;padding:24px;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #ccc;padding:8px;text-align:left;font-size:13px;}</style></head>' +
+      '<body><h2>Ohvertime Properties LLC — Receipt Index (' + todayISO() + ')</h2>' +
+      '<table><thead><tr><th>Date</th><th>Vendor</th><th>Property/Job</th><th>Amount</th><th>File</th></tr></thead>' +
+      '<tbody>' + indexRows.join('') + '</tbody></table></body></html>';
+    zipFiles.unshift({ name: 'Receipt_Index.html', data: new TextEncoder().encode(indexHtml) });
+
+    var blob = buildZipBlob(zipFiles);
+    var filename = 'Ohvertime_Receipts_' + todayISO() + '.zip';
+    var file = new File([blob], filename, { type: 'application/zip' });
+
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ title: 'Ohvertime Properties LLC Receipts ZIP', files: [file] });
+        return;
+      } catch (err) {}
+    }
+
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('Exported ' + (zipFiles.length - 1) + ' receipts in ZIP');
+  }
+
+  async function openPrintableReceiptSheet() {
+    var filtered = getFilteredEntries().filter(function (e) { return e.type === 'expense' && (e.hasReceipt || e.receiptDataUrl); });
+    if (!filtered.length) {
+      showToast('No receipt photos to print', true);
+      return;
+    }
+    var cards = [];
+    for (var i = 0; i < filtered.length; i++) {
+      var e = filtered[i];
+      var dataUrl = await idbGetReceipt(e.id);
+      if (!dataUrl) continue;
+      cards.push('<div style="border:1px solid #cbd5e1;border-radius:8px;padding:12px;margin-bottom:16px;page-break-inside:avoid;">' +
+        '<div style="font-weight:700;font-size:15px;">' + escapeHTML(e.vendor) + ' &mdash; ' + formatMoney(e.amount) + '</div>' +
+        '<div style="font-size:12px;color:#475569;margin-bottom:8px;">' + e.date + ' | ' + escapeHTML(e.property) + ' | ' + escapeHTML(e.category) + ' (' + e.division + ')</div>' +
+        '<img src="' + dataUrl + '" style="max-width:100%;max-height:420px;border-radius:6px;" /></div>');
+    }
+    var win = window.open('', '_blank');
+    if (!win) {
+      showToast('Allow pop-ups to open Printable Packet', true);
+      return;
+    }
+    win.document.write('<!DOCTYPE html><html><head><title>Ohvertime Properties LLC — Receipt Packet</title></head>' +
+      '<body style="font-family:sans-serif;max-width:760px;margin:20px auto;padding:0 14px;">' +
+      '<h2>Ohvertime Properties LLC — Receipt Packet (' + todayISO() + ')</h2>' +
+      cards.join('') +
+      '<script>window.onload=function(){window.print();}<\/script></body></html>');
+    win.document.close();
+  }
+
+  async function exportJSON() {
+    var allReceipts = await idbGetAllReceiptsMap();
+    var payload = {
+      company: 'Ohvertime Properties LLC',
+      exportedAt: new Date().toISOString(),
+      properties: properties,
+      vendors: vendors,
+      routes: routes,
+      entries: entries,
+      receipts: allReceipts
+    };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'ohvertime_full_backup_' + todayISO() + '.json';
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Full IndexedDB JSON backup saved');
+  }
+
+  function importJSON(event) {
+    var file = event.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = async function (e) {
+      try {
+        var data = JSON.parse(e.target.result);
+        if (Array.isArray(data.properties) && data.properties.length) properties = data.properties;
+        if (Array.isArray(data.vendors)) vendors = data.vendors;
+        if (Array.isArray(data.routes)) routes = data.routes;
+
+        if (data.receipts && typeof data.receipts === 'object') {
+          var rKeys = Object.keys(data.receipts);
+          for (var k = 0; k < rKeys.length; k++) {
+            await idbPutReceipt(rKeys[k], data.receipts[rKeys[k]]);
+          }
+        }
+
+        if (Array.isArray(data.entries)) {
+          entries = [];
+          for (var i = 0; i < data.entries.length; i++) {
+            var item = data.entries[i];
+            if (item.receiptDataUrl) {
+              await idbPutReceipt(item.id, item.receiptDataUrl);
+              item.hasReceipt = true;
+              delete item.receiptDataUrl;
+            }
+            entries.push(item);
+          }
+          await idbReplaceAllEntries(entries);
+        }
+
+        await persistMetaToIDB();
+        refreshAllUI();
+        showToast('Backup restored to IndexedDB');
+      } catch (err) {
+        showToast('Invalid JSON backup file', true);
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function escapeHTML(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function refreshAllUI() {
+    populatePropertySelects();
+    populateVendorSelect();
+    populateMonthFilter();
+    renderRoutePresets();
+    renderLedger();
+    renderManageLists();
+  }
+
+  function bindAllEvents() {
+    // Top bar & bottom nav
+    document.getElementById('header-sync-pill').addEventListener('click', openSyncModal);
+    document.getElementById('btn-top-sync').addEventListener('click', openSyncModal);
+    document.getElementById('btn-top-zip').addEventListener('click', exportReceiptsZip);
+    document.getElementById('btn-top-csv').addEventListener('click', exportCSV);
+    document.getElementById('btn-open-1099').addEventListener('click', open1099Modal);
+
+    document.getElementById('nav-ledger').addEventListener('click', function () { switchTab('ledger'); });
+    document.getElementById('nav-expense').addEventListener('click', function () { switchTab('expense'); });
+    document.getElementById('nav-mileage').addEventListener('click', function () { switchTab('mileage'); });
+    document.getElementById('nav-manage').addEventListener('click', function () { switchTab('manage'); });
+
+    // Filters
+    document.getElementById('filter-search').addEventListener('input', renderLedger);
+    document.getElementById('filter-prop').addEventListener('change', renderLedger);
+    document.getElementById('filter-div').addEventListener('change', renderLedger);
+    document.getElementById('filter-month').addEventListener('change', renderLedger);
+
+    // Delegated ledger item actions
+    document.getElementById('ledger-list').addEventListener('click', function (e) {
+      var btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      var action = btn.getAttribute('data-action');
+      var id = btn.getAttribute('data-id');
+      if (action === 'receipt') viewEntryReceipt(id);
+      if (action === 'edit') openEditModal(id);
+      if (action === 'delete') deleteEntry(id);
+    });
+
+    // Expense form
+    document.getElementById('exp-div-rental').addEventListener('click', function () { setDivision('exp', 'Rental'); });
+    document.getElementById('exp-div-const').addEventListener('click', function () { setDivision('exp', 'Construction'); });
+    document.getElementById('btn-exp-add-prop').addEventListener('click', function () { switchTab('manage'); });
+    document.getElementById('exp-vendor-select').addEventListener('change', function () { pickSavedVendor(this.value); });
+    document.getElementById('exp-vendor').addEventListener('input', checkVendor1099Hint);
+    document.getElementById('exp-cat').addEventListener('change', handleCategoryChange);
+    document.getElementById('tax-repair-btn').addEventListener('click', function () { setTaxTreatment('Repair'); });
+    document.getElementById('tax-capex-btn').addEventListener('click', function () { setTaxTreatment('Capital Improvement'); });
+    document.getElementById('exp-is-1099').addEventListener('change', checkVendor1099Hint);
+    document.getElementById('btn-snap-receipt').addEventListener('click', function () { document.getElementById('exp-receipt-input').click(); });
+    document.getElementById('exp-receipt-input').addEventListener('change', handleReceiptFile);
+    document.getElementById('exp-receipt-thumb').addEventListener('click', function () { openReceiptModal(currentReceiptDataUrl, 'New Receipt Preview'); });
+    document.getElementById('btn-clear-receipt').addEventListener('click', clearReceiptDraft);
+    document.getElementById('expense-form').addEventListener('submit', saveExpense);
+
+    // Mileage form
+    document.getElementById('route-preset-strip').addEventListener('click', function (e) {
+      var chip = e.target.closest('button[data-route-id]');
+      if (chip) applyRoutePreset(chip.getAttribute('data-route-id'));
+    });
+    document.getElementById('mile-div-rental').addEventListener('click', function () { setDivision('mile', 'Rental'); });
+    document.getElementById('mile-div-const').addEventListener('click', function () { setDivision('mile', 'Construction'); });
+    document.getElementById('mile-date').addEventListener('change', function () { recalcMileage(); });
+    document.getElementById('mile-odo-start').addEventListener('input', calcOdo);
+    document.getElementById('mile-odo-end').addEventListener('input', calcOdo);
+    document.getElementById('mile-dist').addEventListener('input', function () { recalcMileage(); });
+    document.getElementById('mile-rate').addEventListener('input', function () { recalcMileage(true); });
+    document.getElementById('btn-save-route-preset').addEventListener('click', saveCurrentAsRoutePreset);
+    document.getElementById('mileage-form').addEventListener('submit', saveMileage);
+
+    // Manage tab
+    document.getElementById('btn-add-prop').addEventListener('click', addProperty);
+    document.getElementById('prop-list').addEventListener('click', function (e) {
+      var btn = e.target.closest('button[data-del-prop]');
+      if (btn) removeProperty(parseInt(btn.getAttribute('data-del-prop'), 10));
+    });
+    document.getElementById('route-manage-list').addEventListener('click', function (e) {
+      var btn = e.target.closest('button[data-del-route]');
+      if (btn) deleteRoutePreset(btn.getAttribute('data-del-route'));
+    });
+    document.getElementById('btn-add-vendor').addEventListener('click', addSavedVendorManual);
+    document.getElementById('vendor-list').addEventListener('click', function (e) {
+      var btn = e.target.closest('button[data-del-vendor]');
+      if (btn) removeSavedVendor(parseInt(btn.getAttribute('data-del-vendor'), 10));
+    });
+    document.getElementById('btn-mng-csv').addEventListener('click', exportCSV);
+    document.getElementById('btn-mng-zip').addEventListener('click', exportReceiptsZip);
+    document.getElementById('btn-mng-print').addEventListener('click', openPrintableReceiptSheet);
+    document.getElementById('btn-mng-1099').addEventListener('click', open1099Modal);
+    document.getElementById('btn-mng-sync').addEventListener('click', openSyncModal);
+    document.getElementById('btn-mng-json').addEventListener('click', exportJSON);
+    document.getElementById('input-import-json').addEventListener('change', importJSON);
+
+    // Modals
+    document.getElementById('sync-modal').addEventListener('click', function (e) { if (e.target === this) closeSyncModal(); });
+    document.getElementById('btn-close-sync').addEventListener('click', closeSyncModal);
+    document.getElementById('btn-sync-now').addEventListener('click', manualCloudSyncNow);
+    document.getElementById('btn-copy-sync').addEventListener('click', copySyncCode);
+    document.getElementById('btn-disconnect-sync').addEventListener('click', disconnectSyncCode);
+    document.getElementById('btn-create-sync').addEventListener('click', createNewSyncCode);
+    document.getElementById('btn-join-sync').addEventListener('click', joinExistingSyncCode);
+
+    document.getElementById('receipt-modal').addEventListener('click', function (e) { if (e.target === this) closeReceiptModal(); });
+    document.getElementById('btn-close-receipt').addEventListener('click', closeReceiptModal);
+    document.getElementById('btn-download-receipt').addEventListener('click', downloadSingleReceipt);
+
+    document.getElementById('modal-1099').addEventListener('click', function (e) { if (e.target === this) close1099Modal(); });
+    document.getElementById('btn-close-1099').addEventListener('click', close1099Modal);
+
+    document.getElementById('edit-modal').addEventListener('click', function (e) { if (e.target === this) closeEditModal(); });
+    document.getElementById('btn-close-edit').addEventListener('click', closeEditModal);
+    document.getElementById('edit-form').addEventListener('submit', saveEdit);
+  }
+
+  (async function init() {
+    bindAllEvents();
+    document.getElementById('exp-date').value = todayISO();
+    document.getElementById('mile-date').value = todayISO();
+    if (window.__OHV_ICON_URL__) {
+      var prev = document.getElementById('icon-preview-img');
+      if (prev) prev.src = window.__OHV_ICON_URL__;
+    }
+    recalcMileage();
+
+    await openLedgerDB();
+    if (navigator.storage && navigator.storage.persist) {
+      try { await navigator.storage.persist(); } catch (e) {}
+    }
+
+    await migrateFromLegacyStorage();
+    await loadAllFromIDB();
+    refreshAllUI();
+    updateSyncHeaderUI();
+
+    if (syncCode) {
+      pullFromCloud(syncCode, true);
+    }
+  })();
+</script>
+</body>
+</html>
